@@ -6,6 +6,7 @@
   <title>VOLTAFes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
@@ -33,7 +34,10 @@
   <main id="title-screen" class="screen home" aria-labelledby="home-title" hidden>
     <h1 id="home-title" class="visually-hidden">雷華の隠れ家 — System Raik4</h1>
     <!-- Hideoutのロゴは背景に含め、Logroomでは専用ロゴを同じ位置に重ねます。 -->
-    <img class="home-art" src="assets/hideout-home-background-v2.png" alt="紫の光に包まれた雷華の部屋" width="1671" height="941">
+    <picture class="event-menu-picture">
+      <source id="title-mobile-source" media="(max-width: 767px) and (orientation: portrait)" srcset="assets/hideout-title-mobile.png" width="941" height="1672">
+      <img class="home-art" src="assets/hideout-home-background-v2.png" alt="紫の光に包まれた雷華の部屋" width="1671" height="941">
+    </picture>
     <button id="event-site-return" class="event-site-return" type="button" aria-label="イベントサイトメニューを開く">
       <img src="assets/event-site-return.png" alt="" draggable="false">
       <span class="visually-hidden">イベントサイトに戻る</span>
@@ -59,7 +63,10 @@
     <p id="status" class="status" role="status" aria-live="polite"></p>
   </main>
   <main id="event-screen" class="screen event-screen" aria-label="VOLTAFes イベントメニュー">
-    <img class="event-menu-art" src="assets/voltafes-menu.png" alt="VOLTAFesメニュー。Portalへ戻る、Track List、How to Play、Message、Collectionの項目があります。" width="1672" height="941">
+    <picture class="event-menu-picture">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/voltafes-menu-mobile.png" width="863" height="1823">
+      <img class="event-menu-art" src="assets/voltafes-menu.png" alt="VOLTAFesメニュー。Portalへ戻る、Track List、How to Play、Message、Collectionの項目があります。" width="1672" height="941">
+    </picture>
     <button id="event-dev-access" class="event-dev-access" type="button" aria-label="開発者モード：雷華の隠れ家へ">
       <img src="assets/event-dev-lightning.png" alt="" draggable="false">
     </button>
@@ -69,31 +76,41 @@
     <button class="event-section-button event-message" type="button" data-section="MESSAGE" aria-label="Message：主催からのメッセージ"></button>
     <button class="event-section-button event-password" type="button" data-section="COLLECTION" aria-label="Collection：コレクション"></button>
     <section id="event-track-list-popup" class="event-track-list-popup" role="dialog" aria-modal="true" aria-label="01 Track List 楽曲リスト" hidden>
-      <img src="assets/event-track-list.png" alt="Track List。No time、Over Time、Out Of Timeの3曲と各楽曲の難易度、譜面制作者、クリア条件が表示されています。" width="1672" height="941">
+      <picture class="event-menu-picture">
+        <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/event-track-list-mobile.png" width="941" height="1672">
+        <img class="event-menu-art" src="assets/event-track-list.png" alt="Track List。No Time、Over Time、Out Of Timeの3曲と各楽曲の難易度、譜面制作者が表示されています。" width="1536" height="864">
+      </picture>
       <button id="event-track-list-close" class="track-popup-close" type="button" aria-label="楽曲リストを閉じる"></button>
       <button class="track-popup-action track-popup-download track-popup-song-1" type="button" data-action="download" data-song="No time" aria-label="No time 譜面ダウンロード"></button>
       <button class="track-popup-action track-popup-result track-popup-song-1" type="button" data-action="result" data-song="No time" aria-label="No time リザルト投稿"></button>
       <button class="track-popup-action track-popup-ranking track-popup-song-1" type="button" data-action="ranking" data-song="No time" aria-label="No time ランキング表示"></button>
-      <button class="track-popup-action track-popup-back track-popup-song-1" type="button" data-action="back" data-song="No time" aria-label="No time 戻る"></button>
       <button class="track-popup-action track-popup-download track-popup-song-2" type="button" data-action="download" data-song="Over Time" aria-label="Over Time 譜面ダウンロード"></button>
       <button class="track-popup-action track-popup-result track-popup-song-2" type="button" data-action="result" data-song="Over Time" aria-label="Over Time リザルト投稿"></button>
       <button class="track-popup-action track-popup-ranking track-popup-song-2" type="button" data-action="ranking" data-song="Over Time" aria-label="Over Time ランキング表示"></button>
-      <button class="track-popup-action track-popup-back track-popup-song-2" type="button" data-action="back" data-song="Over Time" aria-label="Over Time 戻る"></button>
       <button class="track-popup-action track-popup-download track-popup-song-3" type="button" data-action="download" data-song="Out Of Time" aria-label="Out Of Time 譜面ダウンロード"></button>
       <button class="track-popup-action track-popup-result track-popup-song-3" type="button" data-action="result" data-song="Out Of Time" aria-label="Out Of Time リザルト投稿"></button>
       <button class="track-popup-action track-popup-ranking track-popup-song-3" type="button" data-action="ranking" data-song="Out Of Time" aria-label="Out Of Time ランキング表示"></button>
-      <button class="track-popup-action track-popup-back track-popup-song-3" type="button" data-action="back" data-song="Out Of Time" aria-label="Out Of Time 戻る"></button>
+      <button class="track-popup-action track-popup-mobile-result" type="button" data-action="result" aria-label="リザルト投稿"></button>
     </section>
     <section id="event-how-to-popup" class="event-how-to-popup" role="dialog" aria-modal="true" aria-label="02 How to Play 遊び方" hidden>
-      <img src="assets/event-how-to-play.png" alt="VOLTAFesの参加方法と遊び方。譜面をダウンロードし、プレイして、リザルトを投稿し、結果をチェックする4段階の案内です。" width="1672" height="941">
+      <picture class="event-menu-picture">
+        <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/event-how-to-play-mobile.png" width="941" height="1672">
+        <img class="event-menu-art" src="assets/event-how-to-play.png" alt="VOLTAFesの参加方法と遊び方。譜面をダウンロードし、プレイして、リザルトを投稿し、結果をチェックする4段階の案内です。" width="1672" height="941">
+      </picture>
       <button id="event-how-to-close" type="button" aria-label="遊び方を閉じる"></button>
     </section>
     <section id="event-message-popup" class="event-message-popup" role="dialog" aria-modal="true" aria-label="03 Message 主催からのメッセージ" hidden>
-      <img src="assets/event-message.png" alt="VOLTAFes主催からのメッセージ。VOLTAの楽曲を使用した創作譜面イベントへの参加を歓迎し、楽曲や譜面、コレクションを楽しんでほしいという挨拶です。" width="1672" height="941">
+      <picture class="event-menu-picture">
+        <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/event-message-mobile.png" width="941" height="1672">
+        <img class="event-menu-art" src="assets/event-message.png" alt="VOLTAFes主催からのメッセージ。VOLTAの楽曲を使用した創作譜面イベントへの参加を歓迎し、楽曲や譜面、コレクションを楽しんでほしいという挨拶です。" width="1672" height="941">
+      </picture>
       <button id="event-message-close" type="button" aria-label="メッセージを閉じる"></button>
     </section>
     <section id="event-collection-popup" class="event-collection-popup" role="dialog" aria-modal="true" aria-label="04 Collection コレクション" hidden>
-      <img src="assets/event-collection.png" alt="Collection一覧。No time、Over Time、Out Of Timeの3つのコレクションがあり、いずれもRank SSS+達成までロックされています。" width="1672" height="941">
+      <picture class="event-menu-picture">
+        <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/event-collection-mobile.png" width="941" height="1672">
+        <img class="event-menu-art" src="assets/event-collection.png" alt="Collection一覧。No time、Over Time、Out Of Timeの3つのコレクションがあり、いずれもRank SSS+達成までロックされています。" width="1672" height="941">
+      </picture>
       <button class="collection-card-button collection-card-one" type="button" data-collection="No time" aria-disabled="true" aria-label="Collection 01 No time。ロック中。Rank SSS+達成が必要です。"></button>
       <button class="collection-card-button collection-card-two" type="button" data-collection="Over Time" aria-disabled="true" aria-label="Collection 02 Over Time。ロック中。Rank SSS+達成が必要です。"></button>
       <button class="collection-card-button collection-card-three" type="button" data-collection="Out Of Time" aria-disabled="true" aria-label="Collection 03 Out Of Time。ロック中。Rank SSS+達成が必要です。"></button>
@@ -119,7 +136,10 @@
     <button id="logroom-continue" class="logroom-continue" type="button" aria-label="CONTINUE：LOGROOMへ進む"></button>
   </main>
   <main id="logroom-library-screen" class="screen logroom-library-screen" aria-label="LOGROOM アーカイブ" hidden>
-    <img class="logroom-library-art" src="assets/logroom-library-v2.png" alt="LOGROOMアーカイブ。SCENE_LOG、CHARACTER、WORLD_DATA、EXTRAの4つのフォルダーとMAIN_LOG、TRACE RATEが表示されています。" width="1672" height="941">
+    <picture class="logroom-library-picture">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/logroom-library-mobile.png" width="941" height="1672">
+      <img class="logroom-library-art" src="assets/logroom-library-v2.png" alt="LOGROOMアーカイブ。SCENE_LOG、CHARACTER、WORLD_DATA、EXTRAの4つのフォルダーとMAIN_LOG、TRACE RATEが表示されています。" width="1672" height="941">
+    </picture>
     <button id="logroom-main-log" class="logroom-main-log-button" type="button" aria-label="MAIN_LOGを選択。01から04をすべて読了すると選択できます。" disabled></button>
     <div class="trace-dynamic-area" aria-label="TRACE RATE">
       <span id="trace-rate-value" class="trace-rate-value">70%</span>
@@ -133,7 +153,10 @@
     <button id="logroom-home-button" class="home-button" type="button">← ホームに戻る</button>
   </main>
   <main id="hideout-screen" class="screen hideout" aria-label="Hideout メニュー" hidden>
-    <img class="hideout-art" src="assets/hideout.png" alt="オレンジ色の光で縁取られたHideoutメニュー。ECHO、CONNECT、MEMORY、CROSSROADのカードとOPENボタンが並んでいます。" width="1672" height="941">
+    <picture class="event-menu-picture">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/hideout-menu-mobile.png" width="941" height="1672">
+      <img class="hideout-art" src="assets/hideout.png" alt="オレンジ色の光で縁取られたHideoutメニュー。ECHO、CONNECT、MEMORY、CROSSROADのカードとOPENボタンが並んでいます。" width="1672" height="941">
+    </picture>
     <!-- 各ボタンを画像内のカード枠と同じ位置・大きさに重ねます。 -->
     <button class="card-button card-echo" type="button" aria-label="01 ECHO"></button>
     <button class="card-button card-connect" type="button" aria-label="02 CONNECT"></button>
@@ -145,7 +168,10 @@
     </button>
   </main>
   <main id="echo-screen" class="screen story" aria-label="ECHO ストーリー" hidden>
-    <img class="story-art" src="assets/hideout-novel-background.png" alt="紫色の夜景が広がる、雷華の隠れ家">
+    <picture class="story-art-picture">
+      <source id="story-mobile-source" media="(max-width: 767px) and (orientation: portrait)" srcset="assets/hideout-novel-background-mobile.png">
+      <img class="story-art" src="assets/hideout-novel-background.png" alt="紫色の夜景が広がる、雷華の隠れ家">
+    </picture>
     <img class="story-frame" src="assets/echo-story.png" alt="" aria-hidden="true">
     <div class="chapter-controls">
       <p id="chapter-number" class="chapter-number" aria-label="章番号">♯1</p>
@@ -165,11 +191,21 @@
     </button>
   </main>
   <main id="unlock-screen" class="screen unlock-screen" aria-label="Track Unlocked 解禁画面" hidden>
-    <img class="unlock-art" src="assets/track-unlocked.png" alt="VOLTAFesのTrack Unlocked画面。楽曲情報と4つの操作ボタンが表示されています。" width="1672" height="941">
+    <div class="unlock-stage">
+    <img class="unlock-art" src="assets/track-unlocked-sagashimono.png" alt="さがしもののTrack Unlocked画面。譜面ダウンロード、リザルト投稿、もう一度見る、Hideoutに戻るボタンがあります。" width="1672" height="941">
     <button class="unlock-action download-action" type="button" aria-label="譜面ダウンロード"></button>
     <button class="unlock-action result-action" type="button" aria-label="リザルト投稿"></button>
     <button class="unlock-action replay-action" type="button" aria-label="もう一度見る"></button>
     <button id="unlock-hideout" class="unlock-action hideout-action" type="button" aria-label="Hideoutに戻る"></button>
+    </div>
+    <aside id="unlock-condition-guide" class="unlock-condition-guide" aria-label="今週の完走条件" hidden>
+      <img id="unlock-guide-character" alt="案内役の雷華">
+      <button id="unlock-guide-speech" type="button" aria-live="polite">今週の完走条件はこれだよ！</button>
+      <div class="unlock-guide-card">
+        <strong>今週の完走条件</strong>
+        <span id="unlock-guide-condition"></span>
+      </div>
+    </aside>
   </main>
   <main id="logroom-track-screen" class="screen logroom-track-screen" aria-label="LOGROOM Track Unlocked File 006" hidden>
     <img class="logroom-track-art" src="assets/answer-unlock-screen.png" alt="Answerの解禁画面。背景に雷華が座り、左側に楽曲情報と4つの操作ボタンがあります。" width="1671" height="941">
@@ -179,7 +215,10 @@
     <button id="logroom-track-hideout" class="logroom-track-action logroom-track-hideout" type="button" aria-label="戻る。タイトル画面へ"></button>
   </main>
   <main id="result-post-screen" class="screen result-post-screen" aria-label="リザルト投稿" hidden>
-    <img class="hideout-result-terminal-art" src="assets/hideout-result-terminal.png" alt="Hideoutのリザルト送信画面。画像投稿、コメント、送信、結果アーカイブ欄があります。" width="1671" height="941">
+    <picture class="hideout-result-terminal-art">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/result-terminal-mobile.png" width="941" height="1672">
+      <img src="assets/hideout-result-terminal.png" alt="リザルト送信画面。画像投稿、コメント、送信、結果アーカイブ欄があります。" width="1671" height="941">
+    </picture>
     <header class="result-post-header">
       <div>
         <p class="result-post-eyebrow">LOGROOM // RESULT ARCHIVE</p>
@@ -247,6 +286,12 @@
       <button id="logroom-next-return" type="button">LOGROOM ARCHIVEへ戻る</button>
     </section>
   </main>
+  <dialog id="collection-viewer" class="collection-viewer" aria-labelledby="collection-viewer-title">
+    <h2 id="collection-viewer-title"></h2>
+    <img alt="">
+    <a download>画像をダウンロード</a>
+    <form method="dialog"><button type="submit">閉じる</button></form>
+  </dialog>
   <dialog id="system-popup" class="system-popup" aria-label="システム通知">
     <p id="popup-message">Hideout System OK.</p>
     <button id="popup-close" type="button">OK</button>
