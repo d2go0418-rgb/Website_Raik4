@@ -41,6 +41,7 @@ function readBrowserProgress() {
       hideoutCompleted: validChapters(saved.hideoutCompleted),
       logroomCompleted: validChapters(saved.logroomCompleted).filter((chapter) => chapter <= 4),
       logroomAnswerSeen: saved.logroomAnswerSeen === true,
+      unlockedCollections: Array.isArray(saved.unlockedCollections) ? saved.unlockedCollections : [],
       logroomAnswerQualified: saved.logroomAnswerQualified === true
     };
   } catch {
@@ -48,6 +49,7 @@ function readBrowserProgress() {
   }
 }
 const savedBrowserProgress = readBrowserProgress();
+const unlockedCollections = new Set(savedBrowserProgress.unlockedCollections);
 const logroomCompletedChapters = new Set(savedBrowserProgress.logroomCompleted);
 let isMainLogSelected = false;
 let isLogroomAnswerQualified = savedBrowserProgress.logroomAnswerQualified;
@@ -59,6 +61,7 @@ function saveBrowserProgress() {
       hideoutCompleted: [...completedChapters],
       logroomCompleted: [...logroomCompletedChapters],
       logroomAnswerSeen: hasSeenLogroomAnswerStory,
+      unlockedCollections: [...unlockedCollections],
       logroomAnswerQualified: isLogroomAnswerQualified
     }));
   } catch {
@@ -111,6 +114,7 @@ function updateChapterFiveButton() {
 }
 updateChapterFiveButton();
 let isTransitioning = false;
+let isHideoutStoryReplay = false;
 const screenFadeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 2000;
 function playScreenAnimation(screen, className) {
   if (!screenFadeDuration) return Promise.resolve();
@@ -134,8 +138,19 @@ async function transitionScreens(currentScreen, nextScreen, onEnter, enterAnimat
   if (isTransitioning) return;
   isTransitioning = true;
   await playScreenAnimation(currentScreen, "is-leaving");
+  if (currentScreen === hideoutScreen && !resultPostScreen.hidden) {
+    resultPostScreen.hidden = true;
+    clearHideoutResultDraft();
+  }
   currentScreen.hidden = true;
+  if (currentScreen === echoScreen) isHideoutStoryReplay = false;
   nextScreen.hidden = false;
+  if (nextScreen === hideoutScreen && completedChapters.has(1)) {
+    const latestChapter = Math.min(4, getNextHideoutChapter() - 1);
+    prepareHideoutResult(hideoutScreen, latestChapter);
+    resultPostScreen.hidden = false;
+    window.scrollTo(0, 0);
+  }
   document.body.classList.toggle("hideout-audio-theme", nextScreen === hideoutScreen);
   document.body.classList.toggle("event-menu-active", nextScreen === eventScreen
     || (nextScreen === resultPostScreen && resultReturnScreen === eventScreen));
@@ -636,6 +651,18 @@ resultPostForm.addEventListener("submit", (event) => {
     return normalizedSong === "answer" && score !== null && score >= sssPlusThreshold;
   });
   submittedResultItems.unshift(...newRecords);
+  const previousCollectionCount = unlockedCollections.size;
+  for (const record of newRecords) {
+    const songKey = record.song.trim().toLowerCase();
+    const score = parseResultScore(record.score);
+    if (collectionImages.has(songKey) && score !== null && score >= sssPlusThreshold) {
+      unlockedCollections.add(songKey);
+    }
+  }
+  if (unlockedCollections.size !== previousCollectionCount) {
+    saveBrowserProgress();
+    updateCollectionButtons();
+  }
   const postedCount = pendingResultItems.length;
   pendingResultItems.length = 0;
   resultImageInput.value = "";
@@ -653,12 +680,21 @@ resultPostForm.addEventListener("submit", (event) => {
       : isLogroomAnswerQualified
         ? `${postedCount}件をこのページ内に仮登録しました。次のログは解放済みです。`
         : `${postedCount}件を仮登録しました。Answerで${sssPlusThreshold.toFixed(4)}％以上を記録すると次へ進めます。`;
+  if (unlockedCollections.size !== previousCollectionCount) {
+    resultPostStatus.textContent += " コレクション画像を解禁しました。";
+  }
 });
 document.getElementById("result-post-back").addEventListener("click", () => {
   transitionScreens(resultPostScreen, resultReturnScreen);
 });
 resultNextButton.addEventListener("click", () => {
   if (resultFlowMode === "hideout") {
+    if (resultReturnScreen === hideoutScreen) {
+      clearHideoutResultDraft();
+      hideoutScreen.scrollIntoView({ block: "start" });
+      hideoutScreen.querySelector(".card-echo").focus({ preventScroll: true });
+      return;
+    }
     pendingResultItems.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     pendingResultItems.length = 0;
     resultImageInput.value = "";
@@ -666,9 +702,14 @@ resultNextButton.addEventListener("click", () => {
     renderPendingResultItems();
     resultPostStatus.textContent = "記録はこのページ内の一時保存です。";
     const returnScreen = resultReturnScreen === eventScreen ? eventScreen : hideoutScreen;
+    const returnToLogroom = resultReturnScreen === unlockScreen && activeHideoutResultChapter === 5;
     resultFlowMode = "logroom";
     defaultResultSong = "";
     activeHideoutResultChapter = null;
+    if (returnToLogroom) {
+      transitionToLogroomHome(resultPostScreen);
+      return;
+    }
     transitionScreens(resultPostScreen, returnScreen, () => {
       if (returnScreen === eventScreen) {
         eventTrackListPopup.hidden = true;
@@ -698,27 +739,34 @@ document.getElementById("logroom-track-result").addEventListener("click", () => 
   updateResultSubmitButton();
   transitionScreens(logroomTrackScreen, resultPostScreen);
 });
-document.querySelector(".unlock-screen .result-action").addEventListener("click", () => {
-  resultFlowMode = "hideout";
-  defaultResultSong = "";
-  resultReturnScreen = unlockScreen;
+function clearHideoutResultDraft() {
   pendingResultItems.forEach((item) => URL.revokeObjectURL(item.previewUrl));
   pendingResultItems.length = 0;
   resultImageInput.value = "";
-  activeHideoutResultChapter = unlockScreen.classList.contains("is-connect") ? 2
-    : unlockScreen.classList.contains("is-memory") ? 3
-      : unlockScreen.classList.contains("is-crossroad") ? 4
-        : unlockScreen.classList.contains("is-chapter-five") ? 5 : 1;
+  resultGlobalComment.value = "";
+  resultPostStatus.textContent = "";
+  renderPendingResultItems();
+}
+function prepareHideoutResult(returnScreen, chapter) {
+  resultFlowMode = "hideout";
+  defaultResultSong = "";
+  resultReturnScreen = returnScreen;
+  activeHideoutResultChapter = chapter;
   resultPlayType = "normal";
   resultPostScreen.classList.add("is-hideout-result");
   resultNextButton.textContent = "NEXT  →";
   resultNextButton.hidden = false;
   resultNextButton.disabled = false;
-  resultPostStatus.textContent = "";
-  resultGlobalComment.value = "";
-  renderPendingResultItems();
+  clearHideoutResultDraft();
   renderHideoutRecordSlots();
   updateResultSubmitButton();
+}
+document.querySelector(".unlock-screen .result-action").addEventListener("click", () => {
+  const chapter = unlockScreen.classList.contains("is-connect") ? 2
+    : unlockScreen.classList.contains("is-memory") ? 3
+      : unlockScreen.classList.contains("is-crossroad") ? 4
+        : unlockScreen.classList.contains("is-chapter-five") ? 5 : 1;
+  prepareHideoutResult(unlockScreen, chapter);
   transitionScreens(unlockScreen, resultPostScreen);
 });
 document.getElementById("logroom-track-replay").addEventListener("click", () => {
@@ -732,6 +780,7 @@ document.getElementById("logroom-home-button").addEventListener("click", () => {
 });
 
 let isLogroomHome = false;
+const titleMobileSource = document.getElementById("title-mobile-source");
 let isSwitchingHome = false;
 const roomSwitchButton = document.getElementById("logroom-button");
 const roomSwitchLabel = document.getElementById("room-switch-label");
@@ -813,9 +862,69 @@ function closeEventCollectionPopup() {
 }
 document.getElementById("event-collection-close").addEventListener("click", closeEventCollectionPopup);
 document.getElementById("event-collection-back").addEventListener("click", closeEventCollectionPopup);
-document.querySelectorAll(".collection-card-button").forEach((collectionButton) => {
+const collectionImages = new Map([
+  ["no time", "collection-no-time.png"],
+  ["over time", "collection-over-time.png"],
+  ["out of time", "collection-out-of-time.png"]
+]);
+const collectionButtons = document.querySelectorAll(".collection-card-button");
+const collectionViewer = document.getElementById("collection-viewer");
+const allowUnconditionalCollectionDownloads = true;
+function updateCollectionButtons() {
+  collectionButtons.forEach((button) => {
+    const song = button.dataset.collection;
+    const unlocked = unlockedCollections.has(song.toLowerCase());
+    const preview = button.previousElementSibling;
+    preview.hidden = !allowUnconditionalCollectionDownloads && !unlocked;
+    button.classList.toggle("is-direct-download", allowUnconditionalCollectionDownloads);
+    button.classList.toggle("is-unlocked", allowUnconditionalCollectionDownloads || unlocked);
+    button.textContent = allowUnconditionalCollectionDownloads ? "ダウンロード" : unlocked ? "画像を見る" : "";
+    button.setAttribute("aria-label", allowUnconditionalCollectionDownloads
+      ? `${song}のコレクション画像をダウンロード`
+      : unlocked ? `${song}のコレクション画像を見る` : `${song}はロック中です。Rank SSS+達成が必要です。`);
+    button.removeAttribute("aria-disabled");
+  });
+}
+collectionButtons.forEach((button) => {
+  const preview = document.createElement("span");
+  preview.className = "collection-image-preview";
+  preview.setAttribute("aria-hidden", "true");
+  const image = document.createElement("img");
+  image.alt = "";
+  image.src = `assets/${collectionImages.get(button.dataset.collection.toLowerCase())}`;
+  const lockOverlay = document.createElement("span");
+  lockOverlay.className = "collection-preview-lock";
+  lockOverlay.innerHTML = '<span class="collection-preview-lock-icon"></span><span>LOCKED</span>';
+  preview.append(image, lockOverlay);
+  button.before(preview);
+});
+updateCollectionButtons();
+collectionButtons.forEach((collectionButton) => {
   collectionButton.addEventListener("click", () => {
-    showPendingArchiveMessage(`${collectionButton.dataset.collection.toUpperCase()} COLLECTION LOCKED. RANK SSS+ REQUIRED.`);
+    const song = collectionButton.dataset.collection;
+    const songKey = song.toLowerCase();
+    const filename = collectionImages.get(songKey);
+    if (allowUnconditionalCollectionDownloads) {
+      const link = document.createElement("a");
+      link.href = `assets/${filename}`;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      return;
+    }
+    if (!unlockedCollections.has(songKey)) {
+      showPendingArchiveMessage(`${song.toUpperCase()} COLLECTION LOCKED. RANK SSS+ REQUIRED.`);
+      return;
+    }
+    const image = collectionViewer.querySelector("img");
+    const download = collectionViewer.querySelector("a");
+    collectionViewer.querySelector("h2").textContent = song;
+    image.alt = `${song}のコレクション画像`;
+    image.src = `assets/${filename}`;
+    download.href = image.getAttribute("src");
+    download.download = filename;
+    collectionViewer.showModal();
   });
 });
 eventCollectionDiamondButton.addEventListener("click", () => {
@@ -847,11 +956,7 @@ eventAccessForm.addEventListener("submit", (event) => {
 });
 document.querySelectorAll(".track-popup-action").forEach((actionButton) => {
   actionButton.addEventListener("click", () => {
-    const { action, song } = actionButton.dataset;
-    if (action === "back") {
-      closeEventTrackListPopup();
-      return;
-    }
+    const { action, song = "" } = actionButton.dataset;
     if (action === "download" || action === "ranking") {
       showPendingArchiveMessage(`${song} ${action === "download" ? "CHART DOWNLOAD" : "RANKING"}`);
       return;
@@ -877,7 +982,7 @@ document.querySelectorAll(".track-popup-action").forEach((actionButton) => {
   });
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !document.getElementById("system-popup").open) {
+  if (event.key === "Escape" && !collectionViewer.open && !document.getElementById("system-popup").open) {
     if (!eventAccessPopup.hidden) {
       closeEventAccessPopup();
     } else {
@@ -900,6 +1005,7 @@ roomSwitchButton.addEventListener("click", () => {
       homeArt.src = nextSource;
       homeArt.alt = isLogroomHome ? "紫の光に包まれた雷華の部屋" : "ノイズが走る、雷華のLogroom";
       isLogroomHome = !isLogroomHome;
+      titleMobileSource.srcset = isLogroomHome ? "assets/logroom-title-mobile.png" : "assets/hideout-title-mobile.png";
       hideoutLogoOverlay.hidden = isLogroomHome;
       hideoutLogoTrigger.hidden = isLogroomHome;
       logroomLogoOverlay.hidden = !isLogroomHome;
@@ -915,13 +1021,13 @@ roomSwitchButton.addEventListener("click", () => {
   }, { once: true });
   nextImage.src = nextSource;
 });
-function transitionToLogroomHomeFromStory() {
+function transitionToLogroomHome(fromScreen) {
   const nextSource = "assets/logroom-home-background-v2.png";
-  const nextImage = new Image();
-  const enterLogroomHome = () => {
+  transitionScreens(fromScreen, titleScreen, () => {
     homeArt.src = nextSource;
     homeArt.alt = "ノイズが走る、雷華のLogroom";
     isLogroomHome = true;
+    titleMobileSource.srcset = "assets/logroom-title-mobile.png";
     hideoutLogoOverlay.hidden = true;
     hideoutLogoTrigger.hidden = true;
     logroomLogoOverlay.hidden = false;
@@ -929,11 +1035,7 @@ function transitionToLogroomHomeFromStory() {
     roomSwitchLabel.textContent = "Hideout";
     roomSwitchButton.setAttribute("aria-label", "Hideoutへ切り替え");
     switchBackgroundMusic("logroom");
-    transitionScreens(echoScreen, titleScreen);
-  };
-  nextImage.addEventListener("load", enterLogroomHome, { once: true });
-  nextImage.addEventListener("error", enterLogroomHome, { once: true });
-  nextImage.src = nextSource;
+  });
 }
 
 // 4つのカードは同じ案内ポップアップを表示します。
@@ -1916,6 +2018,7 @@ function returnToHideout() {
   storyAutoButton.setAttribute("aria-pressed", "false");
   document.getElementById("unlock-card").hidden = true;
   let returnScreen = hideoutScreen;
+  if (isHideoutStoryReplay) returnScreen = unlockScreen;
   if (isLogroomStory) {
     returnScreen = activeStoryPages === logroomAnswerPages
       ? answerStoryReturnScreen
@@ -1967,6 +2070,10 @@ function showUnlockCard() {
   clearInterval(autoAdvanceTimer);
   autoAdvanceTimer = null;
   storyAutoButton.setAttribute("aria-pressed", "false");
+  if (isHideoutStoryReplay) {
+    transitionScreens(echoScreen, unlockScreen);
+    return;
+  }
   const chapterIndex = activeStoryPages === connectStoryPages ? 2
     : activeStoryPages === memoryStoryPages ? 3
       : activeStoryPages === crossroadStoryPages ? 4
@@ -1974,10 +2081,6 @@ function showUnlockCard() {
   completedChapters.add(chapterIndex);
   saveBrowserProgress();
   updateChapterFiveButton();
-  if (chapterIndex === 5) {
-    transitionToLogroomHomeFromStory();
-    return;
-  }
   const unlockCard = document.getElementById("unlock-card");
   unlockCard.querySelector("span").textContent = "Track Unlocked";
   unlockCard.querySelector("small").textContent = "NEXT";
@@ -2013,7 +2116,22 @@ document.getElementById("unlock-card").addEventListener("click", () => {
         : isRewindUnlock ? "assets/track-unlocked-005.png" : "assets/track-unlocked.png";
   transitionScreens(echoScreen, unlockScreen);
 });
+unlockScreen.querySelector(".replay-action").addEventListener("click", () => {
+  if (isTransitioning) return;
+  isHideoutStoryReplay = true;
+  isLogroomStory = false;
+  echoScreen.classList.remove("is-logroom");
+  document.getElementById("story-hideout").textContent = "解禁画面に戻る";
+  transitionScreens(unlockScreen, echoScreen, () => {
+    showStoryPage(0);
+    storyPanel.focus({ preventScroll: true });
+  });
+});
 document.getElementById("unlock-hideout").addEventListener("click", () => {
+  if (unlockScreen.classList.contains("is-chapter-five")) {
+    transitionToLogroomHome(unlockScreen);
+    return;
+  }
   transitionScreens(unlockScreen, hideoutScreen);
 });
 document.getElementById("unlock-card").addEventListener("keydown", (event) => {
