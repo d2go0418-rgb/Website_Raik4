@@ -94,6 +94,7 @@ updateMainLogAvailability();
 const hideoutScreen = document.getElementById("hideout-screen");
 const echoScreen = document.getElementById("echo-screen");
 const unlockScreen = document.getElementById("unlock-screen");
+const unlockMobileSource = document.getElementById("unlock-mobile-source");
 const unlockGuide = document.getElementById("unlock-condition-guide");
 const unlockGuideSpeech = document.getElementById("unlock-guide-speech");
 const unlockGuideCondition = document.getElementById("unlock-guide-condition");
@@ -2141,15 +2142,33 @@ document.getElementById("unlock-card").addEventListener("click", () => {
   const isMemoryUnlock = activeStoryPages === memoryStoryPages;
   const isCrossroadUnlock = activeStoryPages === crossroadStoryPages;
   const isRewindUnlock = activeStoryPages === rewindStoryPages;
+  const isSagashimonoUnlock = !isConnectUnlock && !isMemoryUnlock && !isCrossroadUnlock && !isRewindUnlock;
   unlockScreen.classList.toggle("is-connect", isConnectUnlock);
   unlockScreen.classList.toggle("is-memory", isMemoryUnlock);
   unlockScreen.classList.toggle("is-crossroad", isCrossroadUnlock);
   unlockScreen.classList.toggle("is-chapter-five", isRewindUnlock);
-  document.querySelector(".unlock-art").src = isConnectUnlock
+  unlockScreen.classList.toggle("is-sagashimono", isSagashimonoUnlock);
+  unlockMobileSource.srcset = isConnectUnlock
+    ? "assets/track-unlocked-connect-mobile.png"
+    : isMemoryUnlock ? "assets/track-unlocked-memory-mobile.png"
+      : isCrossroadUnlock ? "assets/track-unlocked-crossroad-mobile.png"
+        : isRewindUnlock ? "assets/track-unlocked-005-mobile.png"
+          : "assets/track-unlocked-sagashimono-mobile.png";
+  unlockMobileSource.media = isConnectUnlock || isMemoryUnlock || isCrossroadUnlock || isRewindUnlock || isSagashimonoUnlock
+    ? "(max-width: 767px) and (orientation: portrait)"
+    : "not all";
+  const unlockArt = document.querySelector(".unlock-art");
+  unlockArt.src = isConnectUnlock
     ? "assets/track-unlocked-connect.png"
     : isMemoryUnlock ? "assets/track-unlocked-memory.png"
       : isCrossroadUnlock ? "assets/track-unlocked-crossroad.png"
         : isRewindUnlock ? "assets/track-unlocked-005.png" : "assets/track-unlocked-sagashimono.png";
+  unlockArt.alt = isConnectUnlock
+    ? "SNSのTrack Unlocked画面。譜面ダウンロード、リザルト投稿、もう一度見る、Hideoutに戻るボタンがあります。"
+    : isMemoryUnlock ? "幽霊のTrack Unlocked画面。4つの操作ボタンがあります。"
+      : isCrossroadUnlock ? "IFのTrack Unlocked画面。4つの操作ボタンがあります。"
+        : isRewindUnlock ? "005のTrack Unlocked画面。譜面ダウンロード、リザルト投稿、もう一度見る、戻るボタンがあります。"
+          : "さがしもののTrack Unlocked画面。4つの操作ボタンがあります。";
   const track = unlockScreen.querySelector(".unlock-art").getAttribute("src");
   unlockGuideLineIndex = 0;
   unlockGuideSpeech.textContent = unlockGuideSettings.lines[0];

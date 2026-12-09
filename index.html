@@ -192,7 +192,10 @@
   </main>
   <main id="unlock-screen" class="screen unlock-screen" aria-label="Track Unlocked 解禁画面" hidden>
     <div class="unlock-stage">
-    <img class="unlock-art" src="assets/track-unlocked-sagashimono.png" alt="さがしもののTrack Unlocked画面。譜面ダウンロード、リザルト投稿、もう一度見る、Hideoutに戻るボタンがあります。" width="1672" height="941">
+    <picture class="unlock-art-picture">
+      <source id="unlock-mobile-source" media="not all" srcset="assets/track-unlocked-sagashimono-mobile.png" width="941" height="1672">
+      <img class="unlock-art" src="assets/track-unlocked-sagashimono.png" alt="さがしもののTrack Unlocked画面。譜面ダウンロード、リザルト投稿、もう一度見る、Hideoutに戻るボタンがあります。" width="1672" height="941">
+    </picture>
     <button class="unlock-action download-action" type="button" aria-label="譜面ダウンロード"></button>
     <button class="unlock-action result-action" type="button" aria-label="リザルト投稿"></button>
     <button class="unlock-action replay-action" type="button" aria-label="もう一度見る"></button>

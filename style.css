@@ -1403,6 +1403,7 @@ body {
   aspect-ratio: 1672 / 941;
   overflow: hidden;
 }
+.unlock-art-picture { position: absolute; inset: 0; display: block; }
 .unlock-art { display: block; width: 100%; height: 100%; }
 .unlock-stage { position: relative; aspect-ratio: 1672 / 941; }
 .unlock-condition-guide:not([hidden]) {
@@ -1420,7 +1421,9 @@ body {
 }
 .unlock-screen.is-connect { --unlock-guide-bottom: 6.5%; }
 .unlock-screen.is-memory { --unlock-guide-bottom: 5.8%; }
+.unlock-screen.is-memory .unlock-condition-guide:not([hidden]) { display: none; }
 .unlock-screen.is-crossroad { --unlock-guide-bottom: 4.3%; }
+.unlock-screen.is-crossroad .unlock-condition-guide:not([hidden]) { display: none; }
 .unlock-screen.is-chapter-five { --unlock-guide-bottom: 6.5%; }
 @media (min-width: 768px), (orientation: landscape) {
   .unlock-screen.is-chapter-five .unlock-condition-guide:not([hidden]) { width: 16%; }
@@ -1918,11 +1921,119 @@ body {
 .unlock-screen.is-crossroad .result-action { left: 50.6%; top: 82.8%; }
 .unlock-screen.is-crossroad .replay-action { left: 28.5%; top: 89.9%; }
 .unlock-screen.is-crossroad .hideout-action { left: 50.6%; top: 89.9%; }
-.unlock-screen.is-chapter-five .unlock-action { width: 15.5%; height: 6.2%; top: 87.3%; }
-.unlock-screen.is-chapter-five .download-action { left: 18.1%; }
-.unlock-screen.is-chapter-five .result-action { left: 34.2%; }
-.unlock-screen.is-chapter-five .replay-action { left: 50.5%; }
-.unlock-screen.is-chapter-five .hideout-action { left: 66.6%; }
+.unlock-screen.is-chapter-five .unlock-condition-guide:not([hidden]) { display: none; }
+.unlock-screen.is-chapter-five .unlock-action { width: 21.8%; height: 6%; top: 86.6%; }
+.unlock-screen.is-chapter-five .download-action,
+.unlock-screen.is-chapter-five .replay-action { left: 29.8%; }
+.unlock-screen.is-chapter-five .result-action,
+.unlock-screen.is-chapter-five .hideout-action { left: 52.8%; }
+.unlock-screen.is-chapter-five .replay-action,
+.unlock-screen.is-chapter-five .hideout-action { top: 94%; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .unlock-screen.is-chapter-five {
+    width: min(100vw, calc(100svh * 9 / 16));
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+  }
+  .unlock-screen.is-chapter-five .unlock-stage { height: 100%; aspect-ratio: auto; }
+  .unlock-screen.is-chapter-five .unlock-action {
+    left: 13.1%;
+    width: 73.8%;
+    height: 6.1%;
+  }
+  .unlock-screen.is-chapter-five .download-action { top: 65.4%; }
+  .unlock-screen.is-chapter-five .result-action { top: 72.8%; }
+  .unlock-screen.is-chapter-five .replay-action { top: 80.2%; }
+  .unlock-screen.is-chapter-five .hideout-action { top: 87.5%; }
+  .unlock-screen.is-crossroad {
+    width: min(100vw, calc(100svh * 941 / 1672));
+    aspect-ratio: 941 / 1672;
+    overflow: hidden;
+  }
+  .unlock-screen.is-crossroad .unlock-stage { height: 100%; aspect-ratio: auto; }
+  .unlock-screen.is-crossroad .unlock-action {
+    left: 14.7%;
+    width: 70.6%;
+    height: 5.6%;
+  }
+  .unlock-screen.is-crossroad .download-action { top: 65%; }
+  .unlock-screen.is-crossroad .result-action { top: 71.8%; }
+  .unlock-screen.is-crossroad .replay-action { top: 78.5%; }
+  .unlock-screen.is-crossroad .hideout-action { top: 85.1%; }
+  .unlock-screen.is-memory {
+    width: min(100vw, calc(100svh * 941 / 1672));
+    aspect-ratio: 941 / 1672;
+    overflow: hidden;
+  }
+  .unlock-screen.is-memory .unlock-stage { height: 100%; aspect-ratio: auto; }
+  .unlock-screen.is-memory .unlock-action {
+    left: 15.9%;
+    width: 68.2%;
+    height: 5.8%;
+  }
+  .unlock-screen.is-memory .download-action { top: 64%; }
+  .unlock-screen.is-memory .result-action { top: 71%; }
+  .unlock-screen.is-memory .replay-action { top: 78%; }
+  .unlock-screen.is-memory .hideout-action { top: 85%; }
+  .unlock-screen.is-connect {
+    width: min(100vw, calc(100svh * 941 / 1672));
+    aspect-ratio: 941 / 1672;
+    overflow: hidden;
+  }
+  .unlock-screen.is-connect .unlock-stage { height: 100%; aspect-ratio: auto; }
+  .unlock-screen.is-connect .unlock-condition-guide:not([hidden]) { display: none; }
+  .unlock-screen.is-connect .unlock-action {
+    left: 16.8%;
+    width: 66.4%;
+    height: 5.9%;
+  }
+  .unlock-screen.is-connect .download-action { top: 61.7%; }
+  .unlock-screen.is-connect .result-action { top: 69%; }
+  .unlock-screen.is-connect .replay-action { top: 76.5%; }
+  .unlock-screen.is-connect .hideout-action { top: 83.8%; }
+  .unlock-screen.is-sagashimono,
+  .unlock-screen.is-sagashimono:has(.unlock-condition-guide:not([hidden])) {
+    width: min(100vw, calc(100svh * 941 / 1672));
+    aspect-ratio: 941 / 1672;
+    overflow: hidden;
+  }
+  .unlock-screen.is-sagashimono .unlock-stage { height: 100%; aspect-ratio: auto; }
+  .unlock-screen.is-sagashimono .unlock-condition-guide:not([hidden]) {
+    position: absolute;
+    z-index: 2;
+    top: 40%; right: auto; bottom: auto; left: 44%;
+    width: 45%;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    transform-origin: bottom right;
+  }
+  .unlock-screen.is-sagashimono #unlock-guide-character {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .unlock-screen.is-sagashimono #unlock-guide-speech {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+  }
+  .unlock-screen.is-sagashimono .unlock-guide-card {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 100%;
+  }
+  .unlock-screen.is-sagashimono .unlock-action {
+    left: 17.4%;
+    width: 65.2%;
+    height: 6%;
+  }
+  .unlock-screen.is-sagashimono .download-action { top: 69.4%; }
+  .unlock-screen.is-sagashimono .result-action { top: 76.5%; }
+  .unlock-screen.is-sagashimono .replay-action { top: 83.6%; }
+  .unlock-screen.is-sagashimono .hideout-action { top: 90.7%; }
+}
 @keyframes next-bob { to { transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) {
   .home-art, .home-art.is-loaded { animation: none; opacity: 1; }
