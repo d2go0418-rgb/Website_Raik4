@@ -30,6 +30,11 @@ const logroomMainLogButton = document.getElementById("logroom-main-log");
 const logroomOpenButton = document.getElementById("logroom-open");
 const traceRateValue = document.getElementById("trace-rate-value");
 const traceRateBar = document.getElementById("trace-rate-bar");
+const logroomAuthDialog = document.getElementById("logroom-auth-dialog");
+const logroomAuthForm = document.getElementById("logroom-auth-form");
+const logroomAuthPassword = document.getElementById("logroom-auth-password");
+const logroomAuthError = document.getElementById("logroom-auth-error");
+const logroomAuthToggle = document.getElementById("logroom-auth-toggle");
 const browserProgressKey = "raik4-browser-progress-v1";
 function readBrowserProgress() {
   try {
@@ -124,12 +129,57 @@ unlockGuideSpeech.addEventListener("click", () => {
 });
 const openChapterFiveButton = document.getElementById("open-chapter-five");
 const logroomIntroSeenKey = "raik4-logroom-intro-seen";
+const logroomAuthenticatedKey = "raik4-logroom-authenticated";
 let hasSeenLogroomIntro = false;
+let hasAuthenticatedLogroom = false;
 try {
   hasSeenLogroomIntro = window.localStorage.getItem(logroomIntroSeenKey) === "true";
+  hasAuthenticatedLogroom = window.localStorage.getItem(logroomAuthenticatedKey) === "true";
 } catch {
   // ストレージが使えない場合は、現在のページ内だけで初回表示を管理します。
 }
+function showLogroomAuthenticationIfNeeded() {
+  if (!isLogroomHome || hasAuthenticatedLogroom || logroomAuthDialog.open) return;
+  logroomAuthError.textContent = "";
+  logroomAuthPassword.value = "";
+  logroomAuthPassword.type = "password";
+  logroomAuthToggle.setAttribute("aria-pressed", "false");
+  logroomAuthToggle.setAttribute("aria-label", "パスワードを表示");
+  logroomAuthDialog.showModal();
+  window.requestAnimationFrame(() => logroomAuthPassword.focus({ preventScroll: true }));
+}
+logroomAuthDialog.addEventListener("cancel", (event) => event.preventDefault());
+logroomAuthPassword.addEventListener("input", () => {
+  logroomAuthError.textContent = "";
+  logroomAuthPassword.removeAttribute("aria-invalid");
+});
+logroomAuthToggle.addEventListener("click", () => {
+  const shouldShow = logroomAuthPassword.type === "password";
+  logroomAuthPassword.type = shouldShow ? "text" : "password";
+  logroomAuthToggle.setAttribute("aria-pressed", String(shouldShow));
+  logroomAuthToggle.setAttribute("aria-label", shouldShow ? "パスワードを隠す" : "パスワードを表示");
+  logroomAuthPassword.focus({ preventScroll: true });
+});
+logroomAuthForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (logroomAuthPassword.value.toLowerCase() !== "9rewind") {
+    logroomAuthError.textContent = "認証できません。パスワードを確認してください。";
+    logroomAuthPassword.setAttribute("aria-invalid", "true");
+    logroomAuthPassword.focus({ preventScroll: true });
+    return;
+  }
+  hasAuthenticatedLogroom = true;
+  hasSeenLogroomIntro = true;
+  try {
+    window.localStorage.setItem(logroomAuthenticatedKey, "true");
+    window.localStorage.setItem(logroomIntroSeenKey, "true");
+  } catch {
+    // ストレージが使えない場合も、現在のページでは認証済みとして扱います。
+  }
+  logroomAuthPassword.removeAttribute("aria-invalid");
+  logroomAuthDialog.close();
+  transitionScreens(titleScreen, logroomLibraryScreen);
+});
 // 章の読了状況はブラウザー内に保存し、次回も続きから再開します。
 const completedChapters = new Set(savedBrowserProgress.hideoutCompleted);
 function getNextHideoutChapter() {
@@ -238,6 +288,10 @@ enterButton.addEventListener("click", () => {
   backgroundMusic.play().catch(() => {
     statusMessage.textContent = "BGMを再生できませんでした。ブラウザの音量設定をご確認ください。";
   });
+  if (isLogroomHome && !hasAuthenticatedLogroom) {
+    showLogroomAuthenticationIfNeeded();
+    return;
+  }
   const destination = !isLogroomHome
     ? hideoutScreen
     : hasSeenLogroomIntro ? logroomLibraryScreen : logroomIntroScreen;

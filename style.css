@@ -502,6 +502,75 @@ body {
   .track-popup-mobile-result { display: block; left: 29.3%; top: 93.35%; width: 41.5%; height: 3.75%; }
 }
 .home-art { display: block; width: 100%; height: 100%; }
+.logroom-auth-dialog {
+  position: fixed;
+  width: min(94vw, 1200px, calc(90svh * 4 / 3));
+  max-width: none;
+  max-height: 90svh;
+  aspect-ratio: 4 / 3;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #f3edff;
+}
+.logroom-auth-dialog::backdrop { background: rgb(3 2 9 / 76%); backdrop-filter: blur(3px); }
+.logroom-auth-form { position: relative; width: 100%; height: 100%; margin: 0; }
+.logroom-auth-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.logroom-auth-password {
+  position: absolute;
+  left: 16%; top: 44.7%; width: 68%; height: 7.8%;
+  padding: 0 3.6%;
+  border: 1px solid transparent;
+  outline: 0;
+  background: transparent;
+  color: #f4efff;
+  font: 500 clamp(14px, 1.5vw, 24px) / 1.2 "Oxanium", "Noto Sans JP", sans-serif;
+  letter-spacing: .08em;
+}
+.logroom-auth-password:focus-visible { border-color: rgb(222 199 255 / 78%); box-shadow: inset 0 0 0 1px rgb(222 199 255 / 45%); }
+.logroom-auth-password[aria-invalid="true"] { color: #ff858d; }
+.logroom-auth-toggle, .logroom-auth-submit {
+  position: absolute;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+.logroom-auth-toggle { left: 78.2%; top: 45.4%; width: 6%; height: 6.4%; border-radius: 50%; }
+.logroom-auth-submit { left: 25.8%; top: 57.7%; width: 48.4%; height: 8.8%; }
+.logroom-auth-toggle:hover, .logroom-auth-toggle:focus-visible,
+.logroom-auth-submit:hover, .logroom-auth-submit:focus-visible {
+  outline: 2px solid #d5a4ff;
+  outline-offset: 2px;
+  background: rgb(183 139 224 / 13%);
+  box-shadow: 0 0 16px rgb(181 130 236 / 42%);
+}
+.logroom-auth-error {
+  position: absolute;
+  left: 25%; top: 70.5%; width: 50%; min-height: 5%;
+  margin: 0;
+  color: #ff9ba2;
+  font: 600 clamp(10px, 1vw, 15px) / 1.4 "Noto Sans JP", sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 4px #08060d;
+}
+.logroom-auth-error:empty { display: none; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .logroom-auth-dialog { width: min(98vw, calc(90svh * 4 / 3)); }
+  .logroom-auth-password {
+    height: max(7.8%, 44px);
+    transform: translateY(-25%);
+    font-size: 14px;
+  }
+  .logroom-auth-toggle {
+    left: 77.4%; top: 45.4%; width: max(6%, 44px); height: max(6.4%, 44px);
+    transform: translate(-10%, -12%);
+  }
+  .logroom-auth-submit { height: max(8.8%, 44px); transform: translateY(-20%); }
+  .logroom-auth-error { top: 70.5%; width: 58%; left: 21%; font-size: 10px; }
+}
 .event-site-return {
   position: absolute;
   z-index: 3;
@@ -1014,9 +1083,16 @@ body {
     left: 9%; top: 19.4%; width: 82%; height: 9.7%;
     background: transparent;
   }
-  .logroom-library-screen .trace-rate-value { top: 24%; left: 7.5%; font-size: clamp(30px, 10vw, 46px); }
+  .logroom-library-screen .trace-rate-value {
+    top: 28%; left: 8.5%;
+    font-size: clamp(18px, min(5.75vw, 3.24svh), 30px);
+    background-color: #0a0b17;
+    box-shadow: 0 0 0 .25em #0a0b17;
+    border-radius: 1px;
+  }
   .logroom-library-screen .trace-rate-bar {
-    right: auto; bottom: 30%; left: 7.5%; width: 54%; height: clamp(8px, 1.4vw, 12px);
+    right: auto; bottom: 30%; left: 7.5%; width: 54%;
+    height: clamp(3px, min(1.3vw, .73svh), 8px);
   }
   .logroom-library-screen .logroom-section-button { left: 12.4%; width: 75%; height: 6.5%; }
   .logroom-library-screen .logroom-scene-log { top: 30.8%; }
@@ -1455,7 +1531,6 @@ body {
   font: 700 clamp(.8rem, 2vw, 1rem) / 1.4 "Noto Sans JP", sans-serif;
 }
 @media (max-width: 767px) and (orientation: portrait) {
-  .unlock-screen:has(.unlock-condition-guide:not([hidden])) { aspect-ratio: auto; }
   .unlock-condition-guide:not([hidden]) { position: static; width: min(100%, 28rem); margin-left: auto; transform-origin: bottom center; }
   .unlock-guide-card { grid-column: 2; width: 100%; }
 }
@@ -1906,11 +1981,11 @@ body {
 .result-action { left: 50.6%; top: 80.8%; }
 .replay-action { left: 28.8%; top: 87.9%; }
 .hideout-action { left: 50.6%; top: 87.9%; }
-.unlock-screen.is-connect .unlock-action { width: 20.4%; height: 6.4%; }
-.unlock-screen.is-connect .download-action { left: 29.1%; top: 79.4%; }
-.unlock-screen.is-connect .result-action { left: 50.8%; top: 79.4%; }
-.unlock-screen.is-connect .replay-action { left: 29.1%; top: 87.1%; }
-.unlock-screen.is-connect .hideout-action { left: 50.8%; top: 87.1%; }
+.unlock-screen.is-connect .unlock-action { width: 20.4%; height: 6%; }
+.unlock-screen.is-connect .download-action { left: 28.8%; top: 77.5%; }
+.unlock-screen.is-connect .result-action { left: 50.3%; top: 77.5%; }
+.unlock-screen.is-connect .replay-action { left: 28.8%; top: 84.7%; }
+.unlock-screen.is-connect .hideout-action { left: 50.3%; top: 84.7%; }
 .unlock-screen.is-memory .unlock-action { width: 20.8%; height: 6.3%; }
 .unlock-screen.is-memory .download-action { left: 28.8%; top: 80.7%; }
 .unlock-screen.is-memory .result-action { left: 50.5%; top: 80.7%; }
@@ -1922,14 +1997,13 @@ body {
 .unlock-screen.is-crossroad .replay-action { left: 28.5%; top: 89.9%; }
 .unlock-screen.is-crossroad .hideout-action { left: 50.6%; top: 89.9%; }
 .unlock-screen.is-chapter-five .unlock-condition-guide:not([hidden]) { display: none; }
-.unlock-screen.is-chapter-five .unlock-action { width: 21.8%; height: 6%; top: 86.6%; }
-.unlock-screen.is-chapter-five .download-action,
-.unlock-screen.is-chapter-five .replay-action { left: 29.8%; }
-.unlock-screen.is-chapter-five .result-action,
-.unlock-screen.is-chapter-five .hideout-action { left: 52.8%; }
-.unlock-screen.is-chapter-five .replay-action,
-.unlock-screen.is-chapter-five .hideout-action { top: 94%; }
+.unlock-screen.is-chapter-five .unlock-action { width: 15.4%; height: 6%; top: 86.6%; }
+.unlock-screen.is-chapter-five .download-action { left: 18.1%; }
+.unlock-screen.is-chapter-five .result-action { left: 34.4%; }
+.unlock-screen.is-chapter-five .replay-action { left: 50.7%; }
+.unlock-screen.is-chapter-five .hideout-action { left: 67%; }
 @media (max-width: 767px) and (orientation: portrait) {
+  .unlock-screen #unlock-guide-character { display: none; }
   .unlock-screen.is-chapter-five {
     width: min(100vw, calc(100svh * 9 / 16));
     aspect-ratio: 9 / 16;
@@ -1985,12 +2059,12 @@ body {
   .unlock-screen.is-connect .unlock-action {
     left: 16.8%;
     width: 66.4%;
-    height: 5.9%;
+    height: 4.8%;
   }
-  .unlock-screen.is-connect .download-action { top: 61.7%; }
-  .unlock-screen.is-connect .result-action { top: 69%; }
-  .unlock-screen.is-connect .replay-action { top: 76.5%; }
-  .unlock-screen.is-connect .hideout-action { top: 83.8%; }
+  .unlock-screen.is-connect .download-action { top: 67.4%; }
+  .unlock-screen.is-connect .result-action { top: 73.2%; }
+  .unlock-screen.is-connect .replay-action { top: 78.9%; }
+  .unlock-screen.is-connect .hideout-action { top: 84.8%; }
   .unlock-screen.is-sagashimono,
   .unlock-screen.is-sagashimono:has(.unlock-condition-guide:not([hidden])) {
     width: min(100vw, calc(100svh * 941 / 1672));

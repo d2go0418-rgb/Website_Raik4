@@ -61,6 +61,17 @@
         <path d="M4 8h15l-3-3m4 11H5l3 3" />
       </svg>
     </button>
+    <dialog id="logroom-auth-dialog" class="logroom-auth-dialog" aria-labelledby="logroom-auth-title">
+      <form id="logroom-auth-form" class="logroom-auth-form">
+        <img class="logroom-auth-art" src="assets/logroom-authentication.png" alt="" aria-hidden="true" width="1448" height="1086">
+        <h2 id="logroom-auth-title" class="visually-hidden">LOGROOM 認証</h2>
+        <label class="visually-hidden" for="logroom-auth-password">パスワード</label>
+        <input id="logroom-auth-password" class="logroom-auth-password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-describedby="logroom-auth-error">
+        <button id="logroom-auth-toggle" class="logroom-auth-toggle" type="button" aria-label="パスワードを表示" aria-pressed="false"></button>
+        <button class="logroom-auth-submit" type="submit"><span class="visually-hidden">認証</span></button>
+        <p id="logroom-auth-error" class="logroom-auth-error" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
     <p id="status" class="status" role="status" aria-live="polite"></p>
   </main>
   <main id="event-screen" class="screen event-screen" aria-label="VOLTAFes イベントメニュー">
