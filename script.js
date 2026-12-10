@@ -1562,12 +1562,18 @@ const hideoutStoryPageStorageKey = "raika-hideout-story-page-overrides-v1";
 const storyTextStyleStorageKey = "raika-story-text-styles-v1";
 const fixedRedStoryPhrases = { logroomWorldData: ["「わたしをしあわせにできない」"] };
 function readStoryTextStyleOverrides() {
+  const bundled = window.Raik4ScenarioData?.styles;
+  let saved = {};
   try {
     const value = JSON.parse(localStorage.getItem(storyTextStyleStorageKey) || "{}");
-    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    saved = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   } catch {
-    return {};
+    saved = {};
   }
+  return {
+    ...(bundled && typeof bundled === "object" && !Array.isArray(bundled) ? bundled : {}),
+    ...saved
+  };
 }
 function readHideoutStoryPageOverrides() {
   try {
@@ -1578,7 +1584,11 @@ function readHideoutStoryPageOverrides() {
   }
 }
 function loadHideoutStoryPageOverrides() {
-  const overrides = readHideoutStoryPageOverrides();
+  const bundled = window.Raik4ScenarioData?.pages;
+  const overrides = {
+    ...(bundled && typeof bundled === "object" && !Array.isArray(bundled) ? bundled : {}),
+    ...readHideoutStoryPageOverrides()
+  };
   for (const [key, pages] of Object.entries(overrides)) {
     const target = storyPageArrays[key];
     if (target && Array.isArray(pages) && pages.length && pages.every(page => typeof page === "string" && page.trim())) {
@@ -1883,8 +1893,7 @@ function saveStoryEditor() {
     delete styleOverrides[chapterKey];
   } else {
     overrides[chapterKey] = pages;
-    if (workingStoryTextStyles.length) styleOverrides[chapterKey] = workingStoryTextStyles;
-    else delete styleOverrides[chapterKey];
+    styleOverrides[chapterKey] = workingStoryTextStyles;
   }
   try {
     localStorage.setItem(hideoutStoryPageStorageKey, JSON.stringify(overrides));
