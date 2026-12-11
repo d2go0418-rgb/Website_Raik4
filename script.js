@@ -1105,10 +1105,14 @@ document.querySelectorAll(".track-popup-action").forEach((actionButton) => {
   actionButton.addEventListener("click", () => {
     const { action, song = "" } = actionButton.dataset;
     if (action === "download") {
-      if (song.trim().toLowerCase() === "out of time") {
+      const chartArchive = {
+        "over time": "over-time",
+        "out of time": "out-of-time"
+      }[song.trim().toLowerCase()];
+      if (chartArchive) {
         const downloadLink = document.createElement("a");
-        downloadLink.href = "assets/charts/out-of-time.zip";
-        downloadLink.download = "out-of-time.zip";
+        downloadLink.href = `assets/charts/${chartArchive}.zip`;
+        downloadLink.download = `${chartArchive}.zip`;
         document.body.append(downloadLink);
         downloadLink.click();
         downloadLink.remove();
