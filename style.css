@@ -1550,6 +1550,7 @@ body {
   aspect-ratio: 1672 / 941;
   overflow: hidden;
 }
+.logroom-track-picture { position: absolute; inset: 0; display: block; }
 .logroom-track-art { display: block; width: 100%; height: 100%; }
 .logroom-track-action {
   position: absolute;
@@ -1569,6 +1570,20 @@ body {
 .logroom-track-result { left: 21.9%; top: 75%; }
 .logroom-track-replay { left: 4.1%; top: 82.3%; }
 .logroom-track-hideout { left: 21.9%; top: 82.3%; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .logroom-track-screen {
+    width: min(100vw, calc(100svh * 941 / 1672));
+    aspect-ratio: 941 / 1672;
+  }
+  .logroom-track-action {
+    width: 43.4%;
+    height: 6%;
+  }
+  .logroom-track-download { left: 5.3%; top: 82.5%; }
+  .logroom-track-result { left: 51.3%; top: 82.5%; }
+  .logroom-track-replay { left: 5.3%; top: 89.8%; }
+  .logroom-track-hideout { left: 51.3%; top: 89.8%; }
+}
 .result-post-screen {
   position: relative;
   width: min(100vw, calc(100svh * 16 / 9));
@@ -1696,22 +1711,87 @@ body {
 .result-post-next:hover, .result-post-next:focus-visible { outline: 2px solid #fff197; outline-offset: 2px; box-shadow: 0 0 16px rgb(243 220 66 / 42%); }
 .logroom-next-screen {
   position: relative;
-  display: grid;
-  place-items: center;
   width: min(100vw, calc(100svh * 16 / 9));
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 40%, rgb(77 51 108 / 36%), transparent 50%), linear-gradient(145deg, #08070d, #14101e 55%, #08070d);
-  color: #f5edff;
 }
-.logroom-next-screen::before { position: absolute; inset: 3%; border: 1px solid rgb(197 157 255 / 32%); content: ""; pointer-events: none; }
-.logroom-next-panel { position: relative; width: min(72%, 900px); padding: 6% 5%; border: 1px solid rgb(197 157 255 / 42%); background: rgb(10 8 17 / 87%); text-align: center; box-shadow: 0 0 40px rgb(143 86 194 / 16%); }
-.logroom-next-panel h1 { margin: 8px 0 16px; color: #f5eaff; font-size: clamp(24px, 4vw, 58px); font-weight: 400; letter-spacing: .2em; text-shadow: 0 0 18px rgb(196 137 255 / 42%); }
-.logroom-next-panel p { color: #c8bed3; font-size: clamp(11px, 1.1vw, 17px); letter-spacing: .08em; }
-.logroom-next-panel .logroom-next-status { color: #ffe75a; font: 700 clamp(10px, .9vw, 14px) ui-monospace, monospace; letter-spacing: .15em; }
-.logroom-next-panel .logroom-next-note { margin-top: 28px; color: #9f96aa; font-size: clamp(9px, .8vw, 13px); }
-.logroom-next-panel button { margin-top: 18px; padding: 10px 22px; border: 1px solid rgb(197 157 255 / 55%); background: #1c1428; color: #f5edff; font: inherit; cursor: pointer; }
-.logroom-next-panel button:hover, .logroom-next-panel button:focus-visible { outline: 2px solid #d9b2ff; outline-offset: 2px; }
+.logroom-next-picture { position: absolute; inset: 0; display: block; }
+.logroom-next-art { display: block; width: 100%; height: 100%; }
+.logroom-next-action {
+  position: absolute;
+  width: 17.2%;
+  height: 6.1%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+.logroom-next-action:hover, .logroom-next-action:focus-visible {
+  outline: 2px solid #ffe282;
+  outline-offset: 2px;
+  background: rgb(255 216 91 / 12%);
+}
+.logroom-next-download { left: 4.2%; top: 74.8%; }
+.logroom-next-result { left: 21.8%; top: 74.8%; }
+.logroom-next-replay { left: 4.2%; top: 82.2%; }
+.logroom-next-back { left: 21.8%; top: 82.2%; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .logroom-next-screen {
+    width: min(100vw, calc(100svh * 941 / 1672));
+    aspect-ratio: 941 / 1672;
+  }
+  .logroom-next-action {
+    width: 43.4%;
+    height: 6%;
+  }
+  .logroom-next-download { left: 5.3%; top: 82.5%; }
+  .logroom-next-result { left: 51.3%; top: 82.5%; }
+  .logroom-next-replay { left: 5.3%; top: 89.8%; }
+  .logroom-next-back { left: 51.3%; top: 89.8%; }
+}
+.logroom-remaster-screen {
+  position: relative;
+  width: min(100vw, calc(100svh * 1672 / 941));
+  aspect-ratio: 1672 / 941;
+  overflow: hidden;
+}
+.logroom-remaster-picture { position: absolute; inset: 0; display: block; }
+.logroom-remaster-art { display: block; width: 100%; height: 100%; }
+.logroom-remaster-action {
+  position: absolute;
+  width: 27.7%;
+  height: 6.4%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+.logroom-remaster-action:hover, .logroom-remaster-action:focus-visible {
+  outline: 2px solid #37efb4;
+  outline-offset: 2px;
+  background: rgb(55 239 180 / 12%);
+}
+.logroom-remaster-download { left: 21.5%; top: 80.8%; }
+.logroom-remaster-result { left: 50.8%; top: 80.8%; }
+.logroom-remaster-replay { left: 21.5%; top: 88.5%; }
+.logroom-remaster-back { left: 50.8%; top: 88.5%; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .logroom-remaster-screen {
+    width: min(100vw, calc(100svh * 941 / 1672));
+    aspect-ratio: 941 / 1672;
+  }
+  .logroom-remaster-action {
+    left: 12.9%;
+    width: 74.2%;
+    height: 5.5%;
+  }
+  .logroom-remaster-download { top: 65%; }
+  .logroom-remaster-result { top: 71.6%; }
+  .logroom-remaster-replay { top: 77.9%; }
+  .logroom-remaster-back { top: 84.5%; }
+}
 .result-history-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
 .result-empty-state { margin: 0; padding: 22px 12px; border: 1px dashed rgb(197 157 255 / 22%); color: #92899f; font-size: clamp(9px, .72vw, 12px); text-align: center; }
 .result-history-item { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 9px; border: 1px solid rgb(197 157 255 / 22%); background: #100d19; }

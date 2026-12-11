@@ -223,7 +223,10 @@
     </aside>
   </main>
   <main id="logroom-track-screen" class="screen logroom-track-screen" aria-label="LOGROOM Track Unlocked File 006" hidden>
-    <img class="logroom-track-art" src="assets/answer-unlock-screen.png" alt="Answerの解禁画面。背景に雷華が座り、左側に楽曲情報と4つの操作ボタンがあります。" width="1671" height="941">
+    <picture class="logroom-track-picture">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/answer-unlock-screen-mobile.png" width="941" height="1672">
+      <img class="logroom-track-art" src="assets/answer-unlock-screen.png" alt="Answerの解禁画面。楽曲情報と譜面ダウンロード、リザルト投稿、もう一度見る、戻るボタンがあります。" width="1671" height="941">
+    </picture>
     <button id="logroom-track-download" class="logroom-track-action logroom-track-download" type="button" aria-label="譜面ダウンロード"></button>
     <button id="logroom-track-result" class="logroom-track-action logroom-track-result" type="button" aria-label="リザルト投稿"></button>
     <button id="logroom-track-replay" class="logroom-track-action logroom-track-replay" type="button" aria-label="もう一度見る"></button>
@@ -292,14 +295,24 @@
     </div>
   </main>
   <main id="logroom-next-screen" class="screen logroom-next-screen" aria-label="次のログ解放" hidden>
-    <section class="logroom-next-panel">
-      <p class="result-post-eyebrow">MAIN_LOG // ACCESS GRANTED</p>
-      <h1>NEXT LOG UNLOCKED</h1>
-      <p class="logroom-next-status">ANSWER / SSS+ SCORE CONFIRMED</p>
-      <p>次のログへ進める状態になりました。</p>
-      <p class="logroom-next-note">ストーリー本文は、追加後にここから読めるようになります。</p>
-      <button id="logroom-next-return" type="button">LOGROOM ARCHIVEへ戻る</button>
-    </section>
+    <picture class="logroom-next-picture">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/logroom-track-007-mobile.png" width="941" height="1672">
+      <img class="logroom-next-art" src="assets/logroom-track-007.png" alt="Logroom File 007 Purple / Rewindflash。譜面ダウンロード、リザルト投稿、もう一度見る、戻るボタンがあります。" width="1600" height="900">
+    </picture>
+    <button id="logroom-next-download" class="logroom-next-action logroom-next-download" type="button" aria-label="譜面ダウンロード"></button>
+    <button id="logroom-next-result" class="logroom-next-action logroom-next-result" type="button" aria-label="リザルト投稿"></button>
+    <button id="logroom-next-replay" class="logroom-next-action logroom-next-replay" type="button" aria-label="もう一度見る"></button>
+    <button id="logroom-next-return" class="logroom-next-action logroom-next-back" type="button" aria-label="Logroomアーカイブへ戻る"></button>
+  </main>
+  <main id="logroom-remaster-screen" class="screen logroom-remaster-screen" aria-label="Logroom File 008 Re:MASTER UNLOCKED" hidden>
+    <picture class="logroom-remaster-picture">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/logroom-remaster-008-mobile.png" width="941" height="1672">
+      <img class="logroom-remaster-art" src="assets/logroom-remaster-008.png" alt="VOLTAFes Re:MASTER UNLOCKED。File 008 No time Re:MASTERの譜面ダウンロード、リザルト投稿、もう一度見る、戻るボタンがあります。" width="1672" height="941">
+    </picture>
+    <button id="logroom-remaster-download" class="logroom-remaster-action logroom-remaster-download" type="button" aria-label="譜面ダウンロード"></button>
+    <button id="logroom-remaster-result" class="logroom-remaster-action logroom-remaster-result" type="button" aria-label="リザルト投稿"></button>
+    <button id="logroom-remaster-replay" class="logroom-remaster-action logroom-remaster-replay" type="button" aria-label="もう一度見る"></button>
+    <button id="logroom-remaster-return" class="logroom-remaster-action logroom-remaster-back" type="button" aria-label="Logroomアーカイブへ戻る"></button>
   </main>
   <dialog id="collection-viewer" class="collection-viewer" aria-labelledby="collection-viewer-title">
     <h2 id="collection-viewer-title"></h2>

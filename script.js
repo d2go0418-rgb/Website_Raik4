@@ -26,6 +26,7 @@ const logroomIntroScreen = document.getElementById("logroom-intro-screen");
 const logroomLibraryScreen = document.getElementById("logroom-library-screen");
 const logroomTrackScreen = document.getElementById("logroom-track-screen");
 const logroomNextScreen = document.getElementById("logroom-next-screen");
+const logroomRemasterScreen = document.getElementById("logroom-remaster-screen");
 const logroomMainLogButton = document.getElementById("logroom-main-log");
 const logroomOpenButton = document.getElementById("logroom-open");
 const traceRateValue = document.getElementById("trace-rate-value");
@@ -359,7 +360,7 @@ function openLogroomAnswerStory(fromScreen) {
   logroomStoryNumber = 5;
   activeStoryPages = logroomAnswerPages;
   answerStoryReturnScreen = fromScreen;
-  const isReplay = fromScreen === logroomTrackScreen;
+  const isReplay = fromScreen === logroomTrackScreen || fromScreen === logroomNextScreen || fromScreen === logroomRemasterScreen;
   document.getElementById("story-hideout").textContent = isReplay ? "解禁画面に戻る" : "Logroomに戻る";
   echoScreen.classList.add("is-logroom");
   transitionScreens(fromScreen, echoScreen, () => {
@@ -597,7 +598,7 @@ function addResultImageFiles(files) {
       id: nextResultId++,
       file,
       previewUrl: URL.createObjectURL(file),
-      song: resultFlowMode === "hideout" ? defaultResultSong : "Answer",
+      song: defaultResultSong || (resultFlowMode === "hideout" ? "" : "Answer"),
       difficulty: "MASTER",
       score: "",
       comment: "",
@@ -806,10 +807,52 @@ resultNextButton.addEventListener("click", () => {
     return;
   }
   if (!isLogroomAnswerQualified) return;
-  transitionScreens(resultPostScreen, logroomNextScreen);
+  const nextLogroomScreen = resultReturnScreen === logroomNextScreen
+    ? logroomRemasterScreen
+    : resultReturnScreen === logroomRemasterScreen ? logroomRemasterScreen : logroomNextScreen;
+  transitionScreens(resultPostScreen, nextLogroomScreen);
+});
+document.getElementById("logroom-next-download").addEventListener("click", () => showPendingArchiveMessage("CHART DOWNLOAD"));
+document.getElementById("logroom-next-result").addEventListener("click", () => {
+  resultFlowMode = "logroom";
+  defaultResultSong = "Purple";
+  resultReturnScreen = logroomNextScreen;
+  activeHideoutResultChapter = null;
+  resultPostScreen.classList.add("is-hideout-result");
+  resultNextButton.textContent = "NEXT  →";
+  resultNextButton.hidden = false;
+  resultNextButton.disabled = !isLogroomAnswerQualified;
+  resultPostStatus.textContent = "";
+  renderHideoutRecordSlots();
+  updateResultSubmitButton();
+  transitionScreens(logroomNextScreen, resultPostScreen);
+});
+document.getElementById("logroom-next-replay").addEventListener("click", () => {
+  openLogroomAnswerStory(logroomNextScreen);
 });
 document.getElementById("logroom-next-return").addEventListener("click", () => {
   transitionScreens(logroomNextScreen, logroomLibraryScreen);
+});
+document.getElementById("logroom-remaster-download").addEventListener("click", () => showPendingArchiveMessage("CHART DOWNLOAD"));
+document.getElementById("logroom-remaster-result").addEventListener("click", () => {
+  resultFlowMode = "logroom";
+  defaultResultSong = "No time";
+  resultReturnScreen = logroomRemasterScreen;
+  activeHideoutResultChapter = null;
+  resultPostScreen.classList.add("is-hideout-result");
+  resultNextButton.textContent = "NEXT  →";
+  resultNextButton.hidden = false;
+  resultNextButton.disabled = !isLogroomAnswerQualified;
+  resultPostStatus.textContent = "";
+  renderHideoutRecordSlots();
+  updateResultSubmitButton();
+  transitionScreens(logroomRemasterScreen, resultPostScreen);
+});
+document.getElementById("logroom-remaster-replay").addEventListener("click", () => {
+  openLogroomAnswerStory(logroomRemasterScreen);
+});
+document.getElementById("logroom-remaster-return").addEventListener("click", () => {
+  transitionScreens(logroomRemasterScreen, logroomLibraryScreen);
 });
 document.getElementById("logroom-track-download").addEventListener("click", () => showPendingArchiveMessage("CHART DOWNLOAD"));
 document.getElementById("logroom-track-result").addEventListener("click", () => {
@@ -848,6 +891,23 @@ function prepareHideoutResult(returnScreen, chapter) {
   renderHideoutRecordSlots();
   updateResultSubmitButton();
 }
+unlockScreen.querySelector(".download-action").addEventListener("click", () => {
+  const archive = unlockScreen.classList.contains("is-sagashimono")
+    ? { href: "assets/charts/sagashimono.zip", filename: "sagashimono.zip" }
+    : unlockScreen.classList.contains("is-crossroad")
+      ? { href: "assets/charts/if.zip", filename: "if.zip" }
+      : null;
+  if (archive) {
+    const downloadLink = document.createElement("a");
+    downloadLink.href = archive.href;
+    downloadLink.download = archive.filename;
+    document.body.append(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    return;
+  }
+  showPendingArchiveMessage("CHART DOWNLOAD");
+});
 document.querySelector(".unlock-screen .result-action").addEventListener("click", () => {
   const chapter = unlockScreen.classList.contains("is-connect") ? 2
     : unlockScreen.classList.contains("is-memory") ? 3
@@ -1044,8 +1104,21 @@ eventAccessForm.addEventListener("submit", (event) => {
 document.querySelectorAll(".track-popup-action").forEach((actionButton) => {
   actionButton.addEventListener("click", () => {
     const { action, song = "" } = actionButton.dataset;
-    if (action === "download" || action === "ranking") {
-      showPendingArchiveMessage(`${song} ${action === "download" ? "CHART DOWNLOAD" : "RANKING"}`);
+    if (action === "download") {
+      if (song.trim().toLowerCase() === "out of time") {
+        const downloadLink = document.createElement("a");
+        downloadLink.href = "assets/charts/out-of-time.zip";
+        downloadLink.download = "out-of-time.zip";
+        document.body.append(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+        return;
+      }
+      showPendingArchiveMessage(`${song} CHART DOWNLOAD`);
+      return;
+    }
+    if (action === "ranking") {
+      showPendingArchiveMessage(`${song} RANKING`);
       return;
     }
     resultFlowMode = "hideout";
@@ -2147,7 +2220,10 @@ function showStoryEndCard() {
     clearInterval(autoAdvanceTimer);
     autoAdvanceTimer = null;
     storyAutoButton.setAttribute("aria-pressed", "false");
-    transitionScreens(echoScreen, logroomTrackScreen);
+    const replayReturnScreen = [logroomNextScreen, logroomRemasterScreen].includes(answerStoryReturnScreen)
+      ? answerStoryReturnScreen
+      : logroomTrackScreen;
+    transitionScreens(echoScreen, replayReturnScreen);
     return;
   }
   if (logroomStoryNumber === getNextLogroomChapter()) {
