@@ -1731,6 +1731,7 @@ loadHideoutStoryPageOverrides();
 let isLogroomStory = false;
 let logroomStoryNumber = 1;
 let activeStoryPages = echoStoryPages;
+let storyDisplayPages = [];
 let currentStoryPage = 0;
 const storyPanel = document.getElementById("story-panel");
 const storyAutoButton = document.getElementById("story-auto");
@@ -1846,8 +1847,132 @@ function parseStoryPages(value) {
     .filter(Boolean);
 }
 function getStoryLineWidth() {
-  const designWidth = Math.min(window.innerWidth, window.innerHeight * (1672 / 941));
+  const isMobileStory = window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches;
+  const designWidth = isMobileStory
+    ? Math.min(window.innerWidth, window.innerHeight * (941 / 1672))
+    : Math.min(window.innerWidth, window.innerHeight * (1672 / 941));
+  if (isMobileStory) return Math.max(1, designWidth * 0.93 - 32);
   return designWidth * 0.956 * 0.76;
+}
+function countStoryVisualLines(pageText, maxWidth = getStoryLineWidth()) {
+  const storyText = document.getElementById("story-text");
+  const style = window.getComputedStyle(storyText);
+  const fontSize = Number.parseFloat(style.fontSize) || 30;
+  const letterSpacing = Number.parseFloat(style.letterSpacing) || 0;
+  const context = document.createElement("canvas").getContext("2d");
+  context.font = `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
+  let lineCount = 0;
+  for (const paragraphLine of pageText.split(/\r?\n/)) {
+    if (!paragraphLine) {
+      lineCount += 1;
+      continue;
+    }
+    let lineWidth = 0;
+    let hasCharacter = false;
+    for (const character of Array.from(paragraphLine)) {
+      const characterWidth = context.measureText(character).width + letterSpacing;
+      if (hasCharacter && lineWidth + characterWidth > maxWidth) {
+        lineCount += 1;
+        lineWidth = 0;
+        hasCharacter = false;
+      }
+      lineWidth += characterWidth;
+      hasCharacter = true;
+    }
+    if (hasCharacter) lineCount += 1;
+  }
+  return Math.max(1, lineCount);
+}
+function getMobileStoryPageLineLimit() {
+  const storyText = document.getElementById("story-text");
+  const storyNext = document.getElementById("story-next");
+  const lineHeight = Number.parseFloat(window.getComputedStyle(storyText).lineHeight) || 20;
+  const availableHeight = storyNext.getBoundingClientRect().top - storyText.getBoundingClientRect().top - 5;
+  return Math.max(1, Math.floor(availableHeight / lineHeight));
+}
+function splitStoryPageAtCommas(pageText, sourcePageIndex, maxLines) {
+  const characters = Array.from(pageText);
+  const segments = [];
+  let start = 0;
+  for (let index = 0; index < characters.length; index += 1) {
+    if (characters[index] !== "、") continue;
+    segments.push({ start, end: index + 1 });
+    start = index + 1;
+  }
+  if (start < characters.length) segments.push({ start, end: characters.length });
+
+  const normalizedSegments = segments.map(({ start: segmentStart, end }) => {
+    let trimmedStart = segmentStart;
+    let trimmedEnd = end;
+    while (trimmedStart < trimmedEnd && /\s/u.test(characters[trimmedStart])) trimmedStart += 1;
+    while (trimmedEnd > trimmedStart && /\s/u.test(characters[trimmedEnd - 1])) trimmedEnd -= 1;
+    return {
+      text: characters.slice(trimmedStart, trimmedEnd).join(""),
+      sourcePageIndex,
+      sourceStart: trimmedStart,
+      sourceEnd: trimmedEnd,
+      sourceOffsets: Array.from({ length: trimmedEnd - trimmedStart }, (_, index) => trimmedStart + index)
+    };
+  }).filter(segment => segment.text);
+
+  const pages = [];
+  let current = null;
+  for (const segment of normalizedSegments) {
+    const candidateText = `${current?.text || ""}${segment.text}`;
+    if (current && countStoryVisualLines(candidateText) > maxLines) {
+      pages.push(current);
+      current = { ...segment };
+    } else if (!current) {
+      current = { ...segment };
+    } else {
+      current.text = candidateText;
+      current.sourceEnd = segment.sourceEnd;
+      current.sourceOffsets.push(...segment.sourceOffsets);
+    }
+  }
+  if (current) pages.push(current);
+  return pages.length > 1
+    ? pages
+    : [{
+      text: pageText,
+      sourcePageIndex,
+      sourceStart: 0,
+      sourceEnd: characters.length,
+      sourceOffsets: Array.from({ length: characters.length }, (_, index) => index)
+    }];
+}
+function buildStoryDisplayPages() {
+  if (!window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches) {
+    return activeStoryPages.map((text, sourcePageIndex) => ({
+      text,
+      sourcePageIndex,
+      sourceStart: 0,
+      sourceEnd: Array.from(text).length,
+      sourceOffsets: Array.from({ length: Array.from(text).length }, (_, index) => index)
+    }));
+  }
+  const maxLines = getMobileStoryPageLineLimit();
+  return activeStoryPages.flatMap((text, sourcePageIndex) =>
+    countStoryVisualLines(text) <= maxLines
+      ? [{
+        text,
+        sourcePageIndex,
+        sourceStart: 0,
+        sourceEnd: Array.from(text).length,
+        sourceOffsets: Array.from({ length: Array.from(text).length }, (_, index) => index)
+      }]
+      : splitStoryPageAtCommas(text, sourcePageIndex, maxLines)
+  );
+}
+function getStoryDisplayTextRanges(displayPage) {
+  const sourceRanges = getStoryTextRanges(activeStoryPages[displayPage.sourcePageIndex], displayPage.sourcePageIndex);
+  return sourceRanges.flatMap(range => {
+    const start = displayPage.sourceOffsets.findIndex(offset => offset >= range.start && offset < range.end);
+    if (start === -1) return [];
+    let end = start + 1;
+    while (end < displayPage.sourceOffsets.length && displayPage.sourceOffsets[end] < range.end) end += 1;
+    return [{ start, end, color: range.color }];
+  });
 }
 function wrapStoryTextToLines(pageText) {
   const storyText = document.getElementById("story-text");
@@ -2040,7 +2165,10 @@ function saveStoryEditor() {
   storyEditor.dataset.saveStatus = "saved";
   updateStoryEditorCount();
   const shouldRefreshCurrentStory = activeStoryPages === targetPages && !echoScreen.hidden;
-  if (shouldRefreshCurrentStory) showStoryPage(Math.min(currentStoryPage, targetPages.length - 1));
+  if (shouldRefreshCurrentStory) {
+    storyDisplayPages = [];
+    showStoryPage(0);
+  }
 }
 storyEditorContent.addEventListener("input", () => {
   storyEditor.dataset.resetToDefault = "false";
@@ -2120,7 +2248,10 @@ let typingTimer = null;
 let isTyping = false;
 function showStoryPage(index) {
   clearInterval(typingTimer);
+  if (index === 0 || !storyDisplayPages.length) storyDisplayPages = buildStoryDisplayPages();
   currentStoryPage = index;
+  const displayPage = storyDisplayPages[index];
+  const sourcePageIndex = displayPage.sourcePageIndex;
   const storyText = document.getElementById("story-text");
   const speaker = document.querySelector(".speaker");
   const storyArt = document.querySelector(".story-art");
@@ -2139,25 +2270,25 @@ function showStoryPage(index) {
   const isConnectStory = activeStoryPages === connectStoryPages;
   // 学生証の名前を読んだページから、名前表示を切り替えます。
   speaker.textContent = isLogroomStory ? "雷華-Unstable-"
-    : activeStoryPages === memoryStoryPages || activeStoryPages === crossroadStoryPages || (isConnectStory && index >= 3) ? "雷華" : "？？？";
+    : activeStoryPages === memoryStoryPages || activeStoryPages === crossroadStoryPages || (isConnectStory && sourcePageIndex >= 3) ? "雷華" : "？？？";
   // 「らいかのさぶ？」の次の2ページだけ、SNS画面を背景にします。
-  const showSocialProfile = isConnectStory && (index === 7 || index === 8);
+  const showSocialProfile = isConnectStory && (sourcePageIndex === 7 || sourcePageIndex === 8);
   storyMobileSource.media = !showSocialProfile
     ? "(max-width: 767px) and (orientation: portrait)"
     : "not all";
   storyArt.src = showSocialProfile ? "assets/connect-social.png"
     : isLogroomStory ? "assets/logroom-novel-background.png" : "assets/hideout-novel-background.png";
-  const characters = Array.from(activeStoryPages[index]);
-  const styleRanges = getStoryTextRanges(activeStoryPages[index], index);
+  const characters = Array.from(displayPage.text);
+  const styleRanges = getStoryDisplayTextRanges(displayPage);
   let visibleCount = 0;
   isTyping = true;
   storyText.replaceChildren();
   document.getElementById("story-return-top").disabled = index === 0;
-  document.getElementById("story-page").textContent = `${index + 1} / ${activeStoryPages.length}`;
-  document.getElementById("story-next").textContent = index === activeStoryPages.length - 1 ? "NEXT" : "▼";
+  document.getElementById("story-page").textContent = `${index + 1} / ${storyDisplayPages.length}`;
+  document.getElementById("story-next").textContent = index === storyDisplayPages.length - 1 ? "NEXT" : "▼";
   typingTimer = setInterval(() => {
     visibleCount += 1;
-    renderStyledStoryText(activeStoryPages[index], visibleCount, index, styleRanges);
+    renderStyledStoryText(displayPage.text, visibleCount, sourcePageIndex, styleRanges);
     if (visibleCount >= characters.length) finishTyping();
   }, 70);
 }
@@ -2165,7 +2296,8 @@ function finishTyping() {
   clearInterval(typingTimer);
   typingTimer = null;
   isTyping = false;
-  renderStyledStoryText(activeStoryPages[currentStoryPage], Array.from(activeStoryPages[currentStoryPage]).length, currentStoryPage);
+  const displayPage = storyDisplayPages[currentStoryPage];
+  renderStyledStoryText(displayPage.text, Array.from(displayPage.text).length, displayPage.sourcePageIndex, getStoryDisplayTextRanges(displayPage));
 }
 function advanceStory() {
   // 文字が表示中なら、まず全文を見せます。次の操作で次ページへ進みます。
@@ -2173,7 +2305,7 @@ function advanceStory() {
     finishTyping();
     return;
   }
-  if (currentStoryPage < activeStoryPages.length - 1) {
+  if (currentStoryPage < storyDisplayPages.length - 1) {
     showStoryPage(currentStoryPage + 1);
   } else {
     showStoryEndCard();
@@ -2352,7 +2484,7 @@ storyAutoButton.addEventListener("click", () => {
   storyAutoButton.setAttribute("aria-pressed", "true");
   autoAdvanceTimer = setInterval(() => {
     if (isTyping) return;
-    if (currentStoryPage >= activeStoryPages.length - 1) {
+    if (currentStoryPage >= storyDisplayPages.length - 1) {
       showStoryEndCard();
       return;
     }
