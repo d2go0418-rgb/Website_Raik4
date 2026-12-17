@@ -1430,14 +1430,14 @@ body {
     aspect-ratio: 941 / 1672;
   }
   .story .chapter-controls { top: 3%; left: 4%; gap: 8px; }
-  .story:not(.is-logroom) .chapter-number, .story.is-logroom .chapter-number { font-size: clamp(24px, 7vw, 34px); }
+  .story .chapter-number { font-size: clamp(24px, 7vw, 34px); }
   .story .story-hideout { min-height: 42px; padding: 8px 12px; font-size: 14px; }
   .story .story-return-top { top: 3%; right: 4%; min-width: 104px; min-height: 44px; font-size: 14px; }
-  .story:not(.is-logroom) .story-panel, .story.is-logroom .story-panel {
+  .story .story-panel {
     right: 3.5%; bottom: 3.5%; left: 3.5%; height: 25%; padding: 14px 16px;
     border-radius: 14px;
   }
-  .story:not(.is-logroom) .speaker, .story.is-logroom .speaker { top: -17%; left: 2%; width: 28%; height: 18%; font-size: 14px; }
+  .story .speaker { top: -17%; left: 2%; width: 28%; height: 18%; font-size: 14px; }
   .story .story-text { font-size: clamp(14px, 3.8vw, 17px); line-height: 1.4; letter-spacing: .03em; overflow-wrap: anywhere; }
   .story .story-page { top: 7%; right: 4%; font-size: 11px; }
   .story .story-next { right: 8%; bottom: 7%; font-size: 20px; }
@@ -2099,12 +2099,18 @@ body {
   .unlock-screen.is-chapter-five .result-action { top: 72.8%; }
   .unlock-screen.is-chapter-five .replay-action { top: 80.2%; }
   .unlock-screen.is-chapter-five .hideout-action { top: 87.5%; }
-  .unlock-screen.is-crossroad {
+  .unlock-screen.is-crossroad,
+  .unlock-screen.is-memory,
+  .unlock-screen.is-connect,
+  .unlock-screen.is-sagashimono {
     width: min(100vw, calc(100svh * 941 / 1672));
     aspect-ratio: 941 / 1672;
     overflow: hidden;
   }
-  .unlock-screen.is-crossroad .unlock-stage { height: 100%; aspect-ratio: auto; }
+  .unlock-screen.is-crossroad .unlock-stage,
+  .unlock-screen.is-memory .unlock-stage,
+  .unlock-screen.is-connect .unlock-stage,
+  .unlock-screen.is-sagashimono .unlock-stage { height: 100%; aspect-ratio: auto; }
   .unlock-screen.is-crossroad .unlock-action {
     left: 14.7%;
     width: 70.6%;
@@ -2114,12 +2120,6 @@ body {
   .unlock-screen.is-crossroad .result-action { top: 71.8%; }
   .unlock-screen.is-crossroad .replay-action { top: 78.5%; }
   .unlock-screen.is-crossroad .hideout-action { top: 85.1%; }
-  .unlock-screen.is-memory {
-    width: min(100vw, calc(100svh * 941 / 1672));
-    aspect-ratio: 941 / 1672;
-    overflow: hidden;
-  }
-  .unlock-screen.is-memory .unlock-stage { height: 100%; aspect-ratio: auto; }
   .unlock-screen.is-memory .unlock-action {
     left: 15.9%;
     width: 68.2%;
@@ -2129,12 +2129,6 @@ body {
   .unlock-screen.is-memory .result-action { top: 71%; }
   .unlock-screen.is-memory .replay-action { top: 78%; }
   .unlock-screen.is-memory .hideout-action { top: 85%; }
-  .unlock-screen.is-connect {
-    width: min(100vw, calc(100svh * 941 / 1672));
-    aspect-ratio: 941 / 1672;
-    overflow: hidden;
-  }
-  .unlock-screen.is-connect .unlock-stage { height: 100%; aspect-ratio: auto; }
   .unlock-screen.is-connect .unlock-condition-guide:not([hidden]) { display: none; }
   .unlock-screen.is-connect .unlock-action {
     left: 16.8%;
@@ -2145,13 +2139,6 @@ body {
   .unlock-screen.is-connect .result-action { top: 73.2%; }
   .unlock-screen.is-connect .replay-action { top: 78.9%; }
   .unlock-screen.is-connect .hideout-action { top: 84.8%; }
-  .unlock-screen.is-sagashimono,
-  .unlock-screen.is-sagashimono:has(.unlock-condition-guide:not([hidden])) {
-    width: min(100vw, calc(100svh * 941 / 1672));
-    aspect-ratio: 941 / 1672;
-    overflow: hidden;
-  }
-  .unlock-screen.is-sagashimono .unlock-stage { height: 100%; aspect-ratio: auto; }
   .unlock-screen.is-sagashimono .unlock-condition-guide:not([hidden]) {
     position: absolute;
     z-index: 2;

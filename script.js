@@ -217,26 +217,29 @@ function playScreenAnimation(screen, className) {
 async function transitionScreens(currentScreen, nextScreen, onEnter, enterAnimation = "is-entering") {
   if (isTransitioning) return;
   isTransitioning = true;
-  await playScreenAnimation(currentScreen, "is-leaving");
-  if (currentScreen === hideoutScreen && !resultPostScreen.hidden) {
-    resultPostScreen.hidden = true;
-    clearHideoutResultDraft();
+  try {
+    await playScreenAnimation(currentScreen, "is-leaving");
+    if (currentScreen === hideoutScreen && !resultPostScreen.hidden) {
+      resultPostScreen.hidden = true;
+      clearHideoutResultDraft();
+    }
+    currentScreen.hidden = true;
+    if (currentScreen === echoScreen) isHideoutStoryReplay = false;
+    nextScreen.hidden = false;
+    if (nextScreen === hideoutScreen && completedChapters.has(1)) {
+      const latestChapter = Math.min(4, getNextHideoutChapter() - 1);
+      prepareHideoutResult(hideoutScreen, latestChapter);
+      resultPostScreen.hidden = false;
+      window.scrollTo(0, 0);
+    }
+    document.body.classList.toggle("hideout-audio-theme", nextScreen === hideoutScreen);
+    document.body.classList.toggle("event-menu-active", nextScreen === eventScreen
+      || (nextScreen === resultPostScreen && resultReturnScreen === eventScreen));
+    if (onEnter) onEnter();
+    await playScreenAnimation(nextScreen, enterAnimation);
+  } finally {
+    isTransitioning = false;
   }
-  currentScreen.hidden = true;
-  if (currentScreen === echoScreen) isHideoutStoryReplay = false;
-  nextScreen.hidden = false;
-  if (nextScreen === hideoutScreen && completedChapters.has(1)) {
-    const latestChapter = Math.min(4, getNextHideoutChapter() - 1);
-    prepareHideoutResult(hideoutScreen, latestChapter);
-    resultPostScreen.hidden = false;
-    window.scrollTo(0, 0);
-  }
-  document.body.classList.toggle("hideout-audio-theme", nextScreen === hideoutScreen);
-  document.body.classList.toggle("event-menu-active", nextScreen === eventScreen
-    || (nextScreen === resultPostScreen && resultReturnScreen === eventScreen));
-  if (onEnter) onEnter();
-  await playScreenAnimation(nextScreen, enterAnimation);
-  isTransitioning = false;
 }
 // 音量は0.0〜1.0で指定します。Hideoutは15%、LOGROOMは7%を上限にします。
 backgroundMusic.volume = Number(volumeSlider.value) / 100;
@@ -313,7 +316,16 @@ function showPendingArchiveMessage(section) {
   document.getElementById("popup-message").textContent = `${section} DATA PENDING.`;
   document.getElementById("system-popup").showModal();
 }
+function triggerDownload(href, filename) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
 function openLogroomStory(chapterNumber) {
+  if (isTransitioning) return;
   const nextChapter = getNextLogroomChapter();
   if (chapterNumber > nextChapter) {
     document.getElementById("popup-message").textContent = `READ LOGROOM 0${nextChapter} FIRST.`;
@@ -345,7 +357,7 @@ document.querySelectorAll(".logroom-section-button").forEach((sectionButton) => 
   });
 });
 logroomMainLogButton.addEventListener("click", () => {
-  if (logroomMainLogButton.disabled) return;
+  if (isTransitioning || logroomMainLogButton.disabled) return;
   if (window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches) {
     openLogroomAnswerStory(logroomLibraryScreen);
     return;
@@ -898,17 +910,13 @@ unlockScreen.querySelector(".download-action").addEventListener("click", () => {
       ? { href: "assets/charts/if.zip", filename: "if.zip" }
       : null;
   if (archive) {
-    const downloadLink = document.createElement("a");
-    downloadLink.href = archive.href;
-    downloadLink.download = archive.filename;
-    document.body.append(downloadLink);
-    downloadLink.click();
-    downloadLink.remove();
+    triggerDownload(archive.href, archive.filename);
     return;
   }
   showPendingArchiveMessage("CHART DOWNLOAD");
 });
 document.querySelector(".unlock-screen .result-action").addEventListener("click", () => {
+  if (isTransitioning) return;
   const chapter = unlockScreen.classList.contains("is-connect") ? 2
     : unlockScreen.classList.contains("is-memory") ? 3
       : unlockScreen.classList.contains("is-crossroad") ? 4
@@ -984,31 +992,20 @@ document.querySelectorAll(".event-section-button").forEach((sectionButton) => {
     showPendingArchiveMessage(sectionButton.dataset.section);
   });
 });
-function closeEventTrackListPopup() {
-  if (eventTrackListPopup.hidden) return;
-  eventTrackListPopup.hidden = true;
-  eventTrackListButton.focus({ preventScroll: true });
+function hidePopupAndRestoreFocus(popup, trigger) {
+  if (popup.hidden) return;
+  popup.hidden = true;
+  trigger.focus({ preventScroll: true });
 }
-eventTrackListCloseButton.addEventListener("click", closeEventTrackListPopup);
-function closeEventHowToPopup() {
-  if (eventHowToPopup.hidden) return;
-  eventHowToPopup.hidden = true;
-  eventHowToButton.focus({ preventScroll: true });
-}
-eventHowToCloseButton.addEventListener("click", closeEventHowToPopup);
-function closeEventMessagePopup() {
-  if (eventMessagePopup.hidden) return;
-  eventMessagePopup.hidden = true;
-  eventMessageButton.focus({ preventScroll: true });
-}
-eventMessageCloseButton.addEventListener("click", closeEventMessagePopup);
-function closeEventCollectionPopup() {
-  if (eventCollectionPopup.hidden) return;
-  eventCollectionPopup.hidden = true;
-  eventCollectionButton.focus({ preventScroll: true });
-}
-document.getElementById("event-collection-close").addEventListener("click", closeEventCollectionPopup);
-document.getElementById("event-collection-back").addEventListener("click", closeEventCollectionPopup);
+eventTrackListCloseButton.addEventListener("click", () =>
+  hidePopupAndRestoreFocus(eventTrackListPopup, eventTrackListButton));
+eventHowToCloseButton.addEventListener("click", () =>
+  hidePopupAndRestoreFocus(eventHowToPopup, eventHowToButton));
+eventMessageCloseButton.addEventListener("click", () =>
+  hidePopupAndRestoreFocus(eventMessagePopup, eventMessageButton));
+const closeCollectionPopup = () => hidePopupAndRestoreFocus(eventCollectionPopup, eventCollectionButton);
+document.getElementById("event-collection-close").addEventListener("click", closeCollectionPopup);
+document.getElementById("event-collection-back").addEventListener("click", closeCollectionPopup);
 const collectionImages = new Map([
   ["no time", "collection-no-time.png"],
   ["over time", "collection-over-time.png"],
@@ -1052,12 +1049,7 @@ collectionButtons.forEach((collectionButton) => {
     const songKey = song.toLowerCase();
     const filename = collectionImages.get(songKey);
     if (allowUnconditionalCollectionDownloads) {
-      const link = document.createElement("a");
-      link.href = `assets/${filename}`;
-      link.download = filename;
-      document.body.append(link);
-      link.click();
-      link.remove();
+      triggerDownload(`assets/${filename}`, filename);
       return;
     }
     if (!unlockedCollections.has(songKey)) {
@@ -1110,12 +1102,7 @@ document.querySelectorAll(".track-popup-action").forEach((actionButton) => {
         "out of time": "out-of-time"
       }[song.trim().toLowerCase()];
       if (chartArchive) {
-        const downloadLink = document.createElement("a");
-        downloadLink.href = `assets/charts/${chartArchive}.zip`;
-        downloadLink.download = `${chartArchive}.zip`;
-        document.body.append(downloadLink);
-        downloadLink.click();
-        downloadLink.remove();
+        triggerDownload(`assets/charts/${chartArchive}.zip`, `${chartArchive}.zip`);
         return;
       }
       showPendingArchiveMessage(`${song} CHART DOWNLOAD`);
@@ -1150,10 +1137,10 @@ document.addEventListener("keydown", (event) => {
     if (!eventAccessPopup.hidden) {
       closeEventAccessPopup();
     } else {
-      closeEventTrackListPopup();
-      closeEventHowToPopup();
-      closeEventMessagePopup();
-      closeEventCollectionPopup();
+      hidePopupAndRestoreFocus(eventTrackListPopup, eventTrackListButton);
+      hidePopupAndRestoreFocus(eventHowToPopup, eventHowToButton);
+      hidePopupAndRestoreFocus(eventMessagePopup, eventMessageButton);
+      closeCollectionPopup();
     }
   }
 });
@@ -1205,6 +1192,7 @@ function transitionToLogroomHome(fromScreen) {
 // 4つのカードは同じ案内ポップアップを表示します。
 document.querySelectorAll(".card-button").forEach((card) => {
   card.addEventListener("click", () => {
+    if (isTransitioning) return;
     if (card.classList.contains("card-echo") || card.classList.contains("card-connect") || card.classList.contains("card-memory") || card.classList.contains("card-crossroad")) {
       const chapterNumber = card.classList.contains("card-echo") ? 1
         : card.classList.contains("card-connect") ? 2
@@ -1234,7 +1222,7 @@ document.querySelectorAll(".card-button").forEach((card) => {
   });
 });
 openChapterFiveButton.addEventListener("click", () => {
-  if (openChapterFiveButton.disabled) return;
+  if (isTransitioning || openChapterFiveButton.disabled) return;
   isLogroomStory = false;
   activeStoryPages = rewindStoryPages;
   transitionScreens(hideoutScreen, echoScreen, () => {
@@ -2248,6 +2236,7 @@ let typingTimer = null;
 let isTyping = false;
 function showStoryPage(index) {
   clearInterval(typingTimer);
+  if (index === 0) document.getElementById("unlock-card").hidden = true;
   if (index === 0 || !storyDisplayPages.length) storyDisplayPages = buildStoryDisplayPages();
   currentStoryPage = index;
   const displayPage = storyDisplayPages[index];
@@ -2300,6 +2289,7 @@ function finishTyping() {
   renderStyledStoryText(displayPage.text, Array.from(displayPage.text).length, displayPage.sourcePageIndex, getStoryDisplayTextRanges(displayPage));
 }
 function advanceStory() {
+  if (isTransitioning) return;
   // 文字が表示中なら、まず全文を見せます。次の操作で次ページへ進みます。
   if (isTyping) {
     finishTyping();
@@ -2315,10 +2305,12 @@ storyPanel.addEventListener("click", advanceStory);
 storyPanel.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
+    if (event.repeat) return;
     advanceStory();
   }
 });
 function returnToHideout() {
+  if (isTransitioning) return;
   clearInterval(autoAdvanceTimer);
   autoAdvanceTimer = null;
   clearInterval(typingTimer);
@@ -2337,13 +2329,14 @@ function returnToHideout() {
 }
 document.getElementById("story-hideout").addEventListener("click", returnToHideout);
 document.getElementById("story-return-top").addEventListener("click", () => {
-  if (currentStoryPage <= 0) return;
+  if (isTransitioning || currentStoryPage <= 0) return;
   clearInterval(autoAdvanceTimer);
   autoAdvanceTimer = null;
   storyAutoButton.setAttribute("aria-pressed", "false");
   showStoryPage(currentStoryPage - 1);
 });
 function showStoryEndCard() {
+  if (isTransitioning) return;
   if (!isLogroomStory) {
     showUnlockCard();
     return;
@@ -2401,6 +2394,7 @@ function showUnlockCard() {
   unlockCard.focus({ preventScroll: true });
 }
 document.getElementById("unlock-card").addEventListener("click", () => {
+  if (isTransitioning) return;
   const unlockCard = document.getElementById("unlock-card");
   unlockCard.hidden = true;
   if (isLogroomStory) {
@@ -2471,10 +2465,12 @@ document.getElementById("unlock-hideout").addEventListener("click", () => {
 document.getElementById("unlock-card").addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
+    if (event.repeat || isTransitioning) return;
     event.currentTarget.click();
   }
 });
 storyAutoButton.addEventListener("click", () => {
+  if (isTransitioning) return;
   if (autoAdvanceTimer) {
     clearInterval(autoAdvanceTimer);
     autoAdvanceTimer = null;
@@ -2483,7 +2479,7 @@ storyAutoButton.addEventListener("click", () => {
   }
   storyAutoButton.setAttribute("aria-pressed", "true");
   autoAdvanceTimer = setInterval(() => {
-    if (isTyping) return;
+    if (isTransitioning || isTyping) return;
     if (currentStoryPage >= storyDisplayPages.length - 1) {
       showStoryEndCard();
       return;
