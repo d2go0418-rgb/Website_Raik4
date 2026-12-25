@@ -410,10 +410,9 @@ let resultOcrWorkerPromise = null;
 let resultOcrQueue = Promise.resolve();
 
 function parseResultScore(value) {
-  const normalized = String(value ?? "").replace(/[％%\s]/g, "").replace(/,/g, ".");
-  const match = normalized.match(/\d{1,3}(?:\.\d{1,4})?/);
+  const match = String(value ?? "").trim().match(/^(\d{1,3}(?:[.,]\d{1,4})?)\s*[%％]?$/);
   if (!match) return null;
-  const score = Number(match[0]);
+  const score = Number(match[1].replace(",", "."));
   return Number.isFinite(score) && score >= 0 && score <= 101 ? score : null;
 }
 
@@ -1880,54 +1879,40 @@ function getMobileStoryPageLineLimit() {
 }
 function splitStoryPageAtCommas(pageText, sourcePageIndex, maxLines) {
   const characters = Array.from(pageText);
-  const segments = [];
-  let start = 0;
-  for (let index = 0; index < characters.length; index += 1) {
-    if (characters[index] !== "、") continue;
-    segments.push({ start, end: index + 1 });
-    start = index + 1;
-  }
-  if (start < characters.length) segments.push({ start, end: characters.length });
-
-  const normalizedSegments = segments.map(({ start: segmentStart, end }) => {
-    let trimmedStart = segmentStart;
-    let trimmedEnd = end;
-    while (trimmedStart < trimmedEnd && /\s/u.test(characters[trimmedStart])) trimmedStart += 1;
-    while (trimmedEnd > trimmedStart && /\s/u.test(characters[trimmedEnd - 1])) trimmedEnd -= 1;
-    return {
-      text: characters.slice(trimmedStart, trimmedEnd).join(""),
-      sourcePageIndex,
-      sourceStart: trimmedStart,
-      sourceEnd: trimmedEnd,
-      sourceOffsets: Array.from({ length: trimmedEnd - trimmedStart }, (_, index) => trimmedStart + index)
-    };
-  }).filter(segment => segment.text);
-
   const pages = [];
-  let current = null;
-  for (const segment of normalizedSegments) {
-    const candidateText = `${current?.text || ""}${segment.text}`;
-    if (current && countStoryVisualLines(candidateText) > maxLines) {
-      pages.push(current);
-      current = { ...segment };
-    } else if (!current) {
-      current = { ...segment };
-    } else {
-      current.text = candidateText;
-      current.sourceEnd = segment.sourceEnd;
-      current.sourceOffsets.push(...segment.sourceOffsets);
+  let start = 0;
+  while (start < characters.length) {
+    let low = start + 1;
+    let high = characters.length;
+    let end = low;
+    while (low <= high) {
+      const middle = Math.floor((low + high) / 2);
+      if (countStoryVisualLines(characters.slice(start, middle).join("")) <= maxLines) {
+        end = middle;
+        low = middle + 1;
+      } else {
+        high = middle - 1;
+      }
     }
-  }
-  if (current) pages.push(current);
-  return pages.length > 1
-    ? pages
-    : [{
-      text: pageText,
+    // 残りが収まらない場合は、収まる範囲の最後の読点を優先します。
+    if (end < characters.length) {
+      for (let index = end - 1; index >= start; index -= 1) {
+        if (characters[index] === "、") {
+          end = index + 1;
+          break;
+        }
+      }
+    }
+    pages.push({
+      text: characters.slice(start, end).join(""),
       sourcePageIndex,
-      sourceStart: 0,
-      sourceEnd: characters.length,
-      sourceOffsets: Array.from({ length: characters.length }, (_, index) => index)
-    }];
+      sourceStart: start,
+      sourceEnd: end,
+      sourceOffsets: Array.from({ length: end - start }, (_, index) => start + index)
+    });
+    start = end;
+  }
+  return pages;
 }
 function buildStoryDisplayPages() {
   if (!window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches) {
