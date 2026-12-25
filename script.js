@@ -771,11 +771,13 @@ resultPostForm.addEventListener("submit", (event) => {
   if (clearedRequirement) isLogroomAnswerQualified = true;
   if (clearedRequirement) saveBrowserProgress();
   resultNextButton.hidden = false;
-  resultNextButton.disabled = !isHideoutResult && !isLogroomAnswerQualified;
+  resultNextButton.disabled = !isHideoutResult && resultReturnScreen !== logroomTrackScreen && !isLogroomAnswerQualified;
   resultPostStatus.textContent = isHideoutResult
     ? `${postedCount}件のリザルトをこのページ内に仮登録しました。`
     : clearedRequirement
       ? `${postedCount}件を仮登録しました。AnswerでSSS+以上を確認。次のログが解放されました。`
+      : resultReturnScreen === logroomTrackScreen
+        ? `${postedCount}件をこのページ内に仮登録しました。NEXTで次へ進めます。`
       : isLogroomAnswerQualified
         ? `${postedCount}件をこのページ内に仮登録しました。次のログは解放済みです。`
         : `${postedCount}件を仮登録しました。Answerで${sssPlusThreshold.toFixed(4)}％以上を記録すると次へ進めます。`;
@@ -817,7 +819,8 @@ resultNextButton.addEventListener("click", () => {
     });
     return;
   }
-  if (!isLogroomAnswerQualified) return;
+  if (isTransitioning || (resultReturnScreen !== logroomTrackScreen && !isLogroomAnswerQualified)) return;
+  if (resultReturnScreen === logroomTrackScreen) clearHideoutResultDraft();
   const nextLogroomScreen = resultReturnScreen === logroomNextScreen
     ? logroomRemasterScreen
     : resultReturnScreen === logroomRemasterScreen ? logroomRemasterScreen : logroomNextScreen;
@@ -874,7 +877,7 @@ document.getElementById("logroom-track-result").addEventListener("click", () => 
   resultPostScreen.classList.add("is-hideout-result");
   resultNextButton.textContent = "NEXT  →";
   resultNextButton.hidden = false;
-  resultNextButton.disabled = !isLogroomAnswerQualified;
+  resultNextButton.disabled = false;
   resultPostStatus.textContent = "";
   renderHideoutRecordSlots();
   updateResultSubmitButton();
