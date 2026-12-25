@@ -194,6 +194,8 @@ function updateChapterFiveButton() {
 }
 updateChapterFiveButton();
 let isTransitioning = false;
+let isResultNextQueued = false;
+let isResultScreenEntering = false;
 let isHideoutStoryReplay = false;
 const screenFadeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 2000;
 function playScreenAnimation(screen, className) {
@@ -232,6 +234,8 @@ async function transitionScreens(currentScreen, nextScreen, onEnter, enterAnimat
       resultPostScreen.hidden = false;
       window.scrollTo(0, 0);
     }
+    isResultScreenEntering = !resultPostScreen.hidden
+      && (nextScreen === resultPostScreen || nextScreen === hideoutScreen);
     document.body.classList.toggle("hideout-audio-theme", nextScreen === hideoutScreen);
     document.body.classList.toggle("event-menu-active", nextScreen === eventScreen
       || (nextScreen === resultPostScreen && resultReturnScreen === eventScreen));
@@ -239,6 +243,11 @@ async function transitionScreens(currentScreen, nextScreen, onEnter, enterAnimat
     await playScreenAnimation(nextScreen, enterAnimation);
   } finally {
     isTransitioning = false;
+    isResultScreenEntering = false;
+    if (isResultNextQueued) {
+      isResultNextQueued = false;
+      if (!resultPostScreen.hidden) resultNextButton.click();
+    }
   }
 }
 // 音量は0.0〜1.0で指定します。Hideoutは15%、LOGROOMは7%を上限にします。
@@ -785,6 +794,10 @@ document.getElementById("result-post-back").addEventListener("click", () => {
   transitionScreens(resultPostScreen, resultReturnScreen);
 });
 resultNextButton.addEventListener("click", () => {
+  if (isTransitioning) {
+    if (isResultScreenEntering) isResultNextQueued = true;
+    return;
+  }
   if (resultFlowMode === "hideout") {
     if (resultReturnScreen === hideoutScreen) {
       clearHideoutResultDraft();
@@ -815,7 +828,6 @@ resultNextButton.addEventListener("click", () => {
     });
     return;
   }
-  if (isTransitioning) return;
   clearHideoutResultDraft();
   const nextLogroomScreen = resultReturnScreen === logroomNextScreen
     ? logroomRemasterScreen
