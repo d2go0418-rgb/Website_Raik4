@@ -1530,10 +1530,6 @@ body {
   aspect-ratio: 1.75;
   font: 700 clamp(.8rem, 2vw, 1rem) / 1.4 "Noto Sans JP", sans-serif;
 }
-@media (max-width: 767px) and (orientation: portrait) {
-  .unlock-condition-guide:not([hidden]) { position: static; width: min(100%, 28rem); margin-left: auto; transform-origin: bottom center; }
-  .unlock-guide-card { grid-column: 2; width: 100%; }
-}
 .unlock-action {
   position: absolute;
   width: 20.6%;
@@ -2083,7 +2079,7 @@ body {
 .unlock-screen.is-chapter-five .replay-action { left: 50.7%; }
 .unlock-screen.is-chapter-five .hideout-action { left: 67%; }
 @media (max-width: 767px) and (orientation: portrait) {
-  .unlock-screen #unlock-guide-character { display: none; }
+  .unlock-screen #unlock-condition-guide { display: none !important; }
   .unlock-screen.is-chapter-five {
     width: min(100vw, calc(100svh * 9 / 16));
     aspect-ratio: 9 / 16;
@@ -2139,32 +2135,6 @@ body {
   .unlock-screen.is-connect .result-action { top: 73.2%; }
   .unlock-screen.is-connect .replay-action { top: 78.9%; }
   .unlock-screen.is-connect .hideout-action { top: 84.8%; }
-  .unlock-screen.is-sagashimono .unlock-condition-guide:not([hidden]) {
-    position: absolute;
-    z-index: 2;
-    top: 40%; right: auto; bottom: auto; left: 44%;
-    width: 45%;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: stretch;
-    gap: 2px;
-    margin: 0;
-    padding: 0;
-    transform-origin: bottom right;
-  }
-  .unlock-screen.is-sagashimono #unlock-guide-character {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .unlock-screen.is-sagashimono #unlock-guide-speech {
-    grid-column: 2;
-    grid-row: 1;
-    width: 100%;
-  }
-  .unlock-screen.is-sagashimono .unlock-guide-card {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    width: 100%;
-  }
   .unlock-screen.is-sagashimono .unlock-action {
     left: 17.4%;
     width: 65.2%;
