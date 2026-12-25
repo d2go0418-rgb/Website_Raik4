@@ -111,7 +111,7 @@ const unlockGuideSettings = {
     speech: "assets/unlock-guide-speech.png",
     condition: "assets/unlock-guide-condition.png"
   },
-  lines: ["今週の完走条件はこれだよ！"],
+  lines: ["今週の完走条件は\nこれだよ！"],
   activeWeek: "",
   defaultCondition: "Rank SSS+",
   // 週をキーにし、その中に対象楽曲の解禁画像パスと条件文を登録します。
