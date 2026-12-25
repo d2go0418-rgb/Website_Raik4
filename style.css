@@ -1497,9 +1497,7 @@ body {
 }
 .unlock-screen.is-connect { --unlock-guide-bottom: 6.5%; }
 .unlock-screen.is-memory { --unlock-guide-bottom: 5.8%; }
-.unlock-screen.is-memory .unlock-condition-guide:not([hidden]) { display: none; }
 .unlock-screen.is-crossroad { --unlock-guide-bottom: 4.3%; }
-.unlock-screen.is-crossroad .unlock-condition-guide:not([hidden]) { display: none; }
 .unlock-screen.is-chapter-five { --unlock-guide-bottom: 6.5%; }
 @media (min-width: 768px), (orientation: landscape) {
   .unlock-screen.is-chapter-five .unlock-condition-guide:not([hidden]) { width: 16%; }
@@ -2073,7 +2071,6 @@ body {
 .unlock-screen.is-crossroad .result-action { left: 50.6%; top: 82.8%; }
 .unlock-screen.is-crossroad .replay-action { left: 28.5%; top: 89.9%; }
 .unlock-screen.is-crossroad .hideout-action { left: 50.6%; top: 89.9%; }
-.unlock-screen.is-chapter-five .unlock-condition-guide:not([hidden]) { display: none; }
 .unlock-screen.is-chapter-five .unlock-action { width: 15.4%; height: 6%; top: 86.6%; }
 .unlock-screen.is-chapter-five .download-action { left: 18.1%; }
 .unlock-screen.is-chapter-five .result-action { left: 34.4%; }
